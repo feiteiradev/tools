@@ -68,10 +68,10 @@ func string(_ args: [String: Any], _ key: String) throws -> String {
     return value
 }
 
-/// Resolves a pasted ID and checks it is saved.
-func savedID(_ args: [String: Any]) throws -> String {
+/// Resolves a pasted ID and checks it is saved in `document`; call it inside the coordinated write, like requireCard.
+func savedID(_ args: [String: Any], in document: MenuBoardDocument) throws -> String {
     let id = try parseSessionID(try string(args, "id"))
-    guard try store.load().savedSessions.contains(where: { $0.id == id }) else { throw ToolError(message: "No Saved Session \(id)") }
+    guard document.savedSessions.contains(where: { $0.id == id }) else { throw ToolError(message: "No Saved Session \(id)") }
     return id
 }
 
@@ -137,12 +137,13 @@ func callTool(_ name: String, _ args: [String: Any]) throws -> String {
         let document = try store.update { try $0.saveSession(id, context: args["context"] as? String ?? "") }
         return json(describe(document.savedSessions.first { $0.id == id }!))
     case "edit_session_context":
-        let id = try savedID(args), context = try string(args, "context")
-        try store.update { $0.editContext(id, context) }
+        let context = try string(args, "context")
+        var id = ""
+        try store.update { id = try savedID(args, in: $0); $0.editContext(id, context) }
         return "Context updated for \(id)."
     case "delete_session":
-        let id = try savedID(args)
-        try store.update { $0.deleteSession(id) }
+        var id = ""
+        try store.update { id = try savedID(args, in: $0); $0.deleteSession(id) }
         return "Deleted \(id)."
     case "list_cards":
         return json(try store.load().listCards(query: args["query"] as? String).map(describe))
