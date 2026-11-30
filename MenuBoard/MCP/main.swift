@@ -27,6 +27,40 @@ let tools: [[String: Any]] = [
     ["name": "delete_session",
      "description": "Remove a Saved Session from MenuBoard.",
      "inputSchema": schema(["id": "Session ID."], required: ["id"])],
+    ["name": "list_cards",
+     "description": "List Board Cards in order: To do, Doing, Done, each top to bottom.",
+     "inputSchema": schema(["query": "Only Cards whose title or description contains this text."])],
+    ["name": "add_card",
+     "description": "Add a Card at the bottom of a column.",
+     "inputSchema": schema(["title": "Card title.", "column": "todo, doing or done. Defaults to todo.",
+                            "description": "Optional Markdown description."], required: ["title"])],
+    ["name": "move_card",
+     "description": "Move a Card to the bottom of another column.",
+     "inputSchema": schema(["id": "Card ID.", "column": "todo, doing or done."], required: ["id", "column"])],
+    ["name": "rename_card",
+     "description": "Change a Card's title.",
+     "inputSchema": schema(["id": "Card ID.", "title": "New title."], required: ["id", "title"])],
+    ["name": "set_card_description",
+     "description": "Replace a Card's Markdown description; empty text removes it.",
+     "inputSchema": schema(["id": "Card ID.", "description": "New description."], required: ["id", "description"])],
+    ["name": "delete_card",
+     "description": "Delete a Card.",
+     "inputSchema": schema(["id": "Card ID."], required: ["id"])],
+    ["name": "list_docs",
+     "description": "List Docs (id, title, updatedAt) most recently updated first. Use read_doc for the body.",
+     "inputSchema": schema(["query": "Only Docs whose title or body contains this text."])],
+    ["name": "read_doc",
+     "description": "Read a Doc's title and Markdown body.",
+     "inputSchema": schema(["id": "Doc ID."], required: ["id"])],
+    ["name": "create_doc",
+     "description": "Create a Doc.",
+     "inputSchema": schema(["title": "Doc title.", "body": "Markdown body."], required: ["title", "body"])],
+    ["name": "update_doc",
+     "description": "Change a Doc's title and/or body; omitted fields stay as they are.",
+     "inputSchema": schema(["id": "Doc ID.", "title": "New title.", "body": "New Markdown body."], required: ["id"])],
+    ["name": "delete_doc",
+     "description": "Delete a Doc.",
+     "inputSchema": schema(["id": "Doc ID."], required: ["id"])],
 ]
 
 func string(_ args: [String: Any], _ key: String) throws -> String {
@@ -39,6 +73,46 @@ func savedID(_ args: [String: Any]) throws -> String {
     let id = try parseSessionID(try string(args, "id"))
     guard try store.load().savedSessions.contains(where: { $0.id == id }) else { throw ToolError(message: "No Saved Session \(id)") }
     return id
+}
+
+func uuid(_ args: [String: Any]) throws -> UUID {
+    let raw = try string(args, "id")
+    guard let id = UUID(uuidString: raw) else { throw ToolError(message: "Not a valid id: \(raw)") }
+    return id
+}
+
+func column(_ args: [String: Any]) throws -> Column {
+    let raw = try string(args, "column")
+    guard let column = Column(rawValue: raw) else { throw ToolError(message: "Unknown column \(raw); use todo, doing or done.") }
+    return column
+}
+
+// Core Card/Doc methods ignore unknown ids; checked inside the same coordinated write so a reply never claims a change that did not happen.
+func requireCard(_ id: UUID, in document: MenuBoardDocument) throws -> Card {
+    guard let card = document.cards.first(where: { $0.id == id }) else { throw ToolError(message: "No Card \(id)") }
+    return card
+}
+
+func requireDoc(_ id: UUID, in document: MenuBoardDocument) throws -> Doc {
+    guard let doc = document.doc(id) else { throw ToolError(message: "No Doc \(id)") }
+    return doc
+}
+
+func describe(_ c: Card) -> [String: Any] {
+    ["id": c.id.uuidString, "title": c.title, "column": c.column.rawValue, "description": c.description ?? ""]
+}
+
+func describe(_ d: Doc, body: Bool = true) -> [String: Any] {
+    var result: [String: Any] = ["id": d.id.uuidString, "title": d.title, "updatedAt": ISO8601DateFormatter().string(from: d.updatedAt)]
+    if body { result["body"] = d.body }
+    return result
+}
+
+/// Applies `change` to the Card with the id in `args` and returns the Card as saved.
+func changeCard(_ args: [String: Any], _ change: (inout MenuBoardDocument, UUID) throws -> Void) throws -> String {
+    let id = try uuid(args)
+    let document = try store.update { _ = try requireCard(id, in: $0); try change(&$0, id) }
+    return json(describe(try requireCard(id, in: document)))
 }
 
 func describe(_ s: SavedSession) -> [String: Any] {
@@ -70,6 +144,50 @@ func callTool(_ name: String, _ args: [String: Any]) throws -> String {
         let id = try savedID(args)
         try store.update { $0.deleteSession(id) }
         return "Deleted \(id)."
+    case "list_cards":
+        return json(try store.load().listCards(query: args["query"] as? String).map(describe))
+    case "add_card":
+        let title = try string(args, "title"), col = args["column"] == nil ? .todo : try column(args)
+        var card: Card!
+        try store.update { doc in
+            card = doc.addCard(title, column: col)
+            if let text = args["description"] as? String { doc.setCardDescription(card.id, text) }
+            card = try requireCard(card.id, in: doc)
+        }
+        return json(describe(card))
+    case "move_card":
+        let col = try column(args)
+        return try changeCard(args) { $0.moveCard($1, to: col) }
+    case "rename_card":
+        let title = try string(args, "title")
+        return try changeCard(args) { $0.renameCard($1, title) }
+    case "set_card_description":
+        let text = try string(args, "description")
+        return try changeCard(args) { $0.setCardDescription($1, text) }
+    case "delete_card":
+        let id = try uuid(args)
+        try store.update { _ = try requireCard(id, in: $0); $0.deleteCard(id) }
+        return "Deleted Card \(id)."
+    case "list_docs":
+        return json(try store.load().listDocs(query: args["query"] as? String).map { describe($0, body: false) })
+    case "read_doc":
+        return json(describe(try requireDoc(try uuid(args), in: try store.load())))
+    case "create_doc":
+        let title = try string(args, "title"), body = try string(args, "body")
+        var id: UUID!
+        let document = try store.update { id = $0.createDoc(title: title, body: body) }
+        return json(describe(try requireDoc(id, in: document)))
+    case "update_doc":
+        let id = try uuid(args)
+        let document = try store.update {
+            _ = try requireDoc(id, in: $0)
+            $0.updateDoc(id, title: args["title"] as? String, body: args["body"] as? String)
+        }
+        return json(describe(try requireDoc(id, in: document)))
+    case "delete_doc":
+        let id = try uuid(args)
+        try store.update { _ = try requireDoc(id, in: $0); $0.deleteDoc(id) }
+        return "Deleted Doc \(id)."
     default:
         throw ToolError(message: "Unknown tool: \(name)")
     }
