@@ -12,3 +12,27 @@ public func parseSessionID(_ pastedText: String) throws -> String {
     }
     return String(match.output.0).lowercased()
 }
+
+/// The user's Claude Code projects folder, where session transcripts live.
+public let defaultClaudeProjectsDir = FileManager.default.homeDirectoryForCurrentUser.appending(path: ".claude/projects")
+
+/// The transcript file `<projectsDir>/<any>/<id>.jsonl`, if Claude Code still has it.
+func transcriptURL(_ id: String, projectsDir: URL) -> URL? {
+    let folders = (try? FileManager.default.contentsOfDirectory(at: projectsDir, includingPropertiesForKeys: nil)) ?? []
+    return folders
+        .map { $0.appending(path: "\(id).jsonl") }
+        .first { FileManager.default.fileExists(atPath: $0.path) }
+}
+
+/// The folder a session ran in, read from the transcript's recorded `cwd`
+/// (the encoded folder name is lossy, so it is never decoded).
+public func locateSession(_ id: String, projectsDir: URL = defaultClaudeProjectsDir) throws -> String {
+    guard let url = transcriptURL(id, projectsDir: projectsDir),
+          let text = try? String(contentsOf: url, encoding: .utf8)
+    else { throw SavedSessionError.sessionNotFound(id) }
+    for line in text.split(separator: "\n") {
+        let object = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any]
+        if let cwd = object?["cwd"] as? String { return cwd }
+    }
+    throw SavedSessionError.sessionNotFound(id)
+}
