@@ -39,8 +39,13 @@ public func locateSession(_ id: String, projectsDir: URL = defaultClaudeProjects
 
 extension MenuBoardDocument {
     /// Saves a session, or updates the entry already saved under that ID.
-    public mutating func saveSession(_ id: String, context: String, projectsDir: URL = defaultClaudeProjectsDir, now: Date = Date()) throws {
-        let session = SavedSession(id: id, folder: try locateSession(id, projectsDir: projectsDir), context: context, savedAt: now)
+    /// A blank Context keeps the one already saved, or else becomes the folder's name.
+    public mutating func saveSession(_ id: String, context: String = "", projectsDir: URL = defaultClaudeProjectsDir, now: Date = Date()) throws {
+        let folder = try locateSession(id, projectsDir: projectsDir)
+        let context = context.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? savedSessions.first { $0.id == id }?.context ?? URL(filePath: folder).lastPathComponent
+            : context
+        let session = SavedSession(id: id, folder: folder, context: context, savedAt: now)
         savedSessions.removeAll { $0.id == id }
         savedSessions.append(session)
     }
