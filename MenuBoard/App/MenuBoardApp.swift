@@ -30,10 +30,11 @@ struct MenuBoardApp: App {
         Window("MenuBoard", id: "main") {
             ContentView()
                 .environment(store)
-                .frame(minWidth: 700, minHeight: 450)
+                .frame(minWidth: 760, minHeight: 480)
         }
+        .windowStyle(.hiddenTitleBar)
         MenuBarExtra("MenuBoard", systemImage: "rectangle.3.group") {
-            ContentView(tabs: true)
+            ContentView(popover: true)
                 .environment(store)
                 .frame(width: 700, height: 500)
         }

@@ -20,25 +20,25 @@ struct BoardView: View {
 
     var body: some View {
         let cards = store.document.listCards(query: query)
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                TextField("New Card", text: $newTitle)
-                    .onSubmit(add)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 8) {
+                ThemedField(placeholder: "New card…", text: $newTitle, icon: "plus", onSubmit: add)
                 Button("Add", action: add)
+                    .buttonStyle(AccentButtonStyle())
                     .disabled(newTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                TextField("Search", text: $query)
-                    .frame(maxWidth: 180)
-                Button("Clear Done", role: .destructive) { store.update { $0.clearDone() } }
+                ThemedField(placeholder: "Search", text: $query, icon: "magnifyingglass")
+                    .frame(maxWidth: 200)
+                Button("Clear Done") { store.update { $0.clearDone() } }
+                    .buttonStyle(GhostButtonStyle(danger: true))
                     .disabled(!store.document.cards.contains { $0.column == .done })
             }
-            .textFieldStyle(.roundedBorder)
             HStack(alignment: .top, spacing: 12) {
                 ForEach(Column.allCases, id: \.self) { column in
                     ColumnView(column: column, cards: cards.filter { $0.column == column }, editing: $editing)
                 }
             }
         }
-        .padding()
+        .padding(16)
         .sheet(item: $editing) { CardEditor(card: $0) }
     }
 
@@ -57,18 +57,30 @@ struct ColumnView: View {
     @State private var targeted = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("\(column.title)  \(cards.count)").font(.headline)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 7) {
+                Circle().fill(column.color).frame(width: 7, height: 7)
+                Text(column.title.uppercased()).sectionLabel()
+                Text("\(cards.count)")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(Theme.secondaryText)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 1)
+                    .background(Theme.surfaceRaised, in: Capsule())
+            }
+            .padding(.horizontal, 4)
             ScrollView {
-                LazyVStack(spacing: 6) {
+                LazyVStack(spacing: 8) {
                     ForEach(cards) { CardRow(card: $0, editing: $editing) }
                 }
                 .frame(maxWidth: .infinity, alignment: .top)
             }
         }
-        .padding(8)
+        .padding(10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(.secondary.opacity(targeted ? 0.2 : 0.08), in: RoundedRectangle(cornerRadius: 8))
+        .background(Theme.surface.opacity(targeted ? 1 : 0.45), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(targeted ? Theme.accent.opacity(0.6) : Theme.border))
+        .animation(.easeOut(duration: 0.12), value: targeted)
         // Drag payload is the Card's id as text.
         .dropDestination(for: String.self) { ids, _ in
             let ids = ids.compactMap(UUID.init(uuidString:))
@@ -83,22 +95,30 @@ struct CardRow: View {
     @Binding var editing: Card?
     @State private var renaming = false
     @State private var draft = ""
+    @State private var hovering = false
     @FocusState private var focused: Bool
 
     var body: some View {
-        HStack(alignment: .top) {
+        HStack(alignment: .top, spacing: 8) {
             if renaming {
                 TextField("Title", text: $draft)
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 13, weight: .medium))
                     .focused($focused)
                     .onSubmit(commit)
                     .onExitCommand { renaming = false }
                     .onChange(of: focused) { _, now in if !now { commit() } }
             } else {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(card.title)
+                        .font(.system(size: 13, weight: .medium))
+                        .strikethrough(card.column == .done, color: Theme.secondaryText)
+                        .foregroundStyle(card.column == .done ? Theme.secondaryText : Theme.text)
                     if let description = card.description {
-                        Text(description).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                        Text(description)
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.secondaryText)
+                            .lineLimit(2)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -108,14 +128,21 @@ struct CardRow: View {
                     renaming = true
                     focused = true
                 }
-                Button { editing = card } label: { Image(systemName: "square.and.pencil") }
-                    .buttonStyle(.borderless)
-                    .help("Open Card")
-                    .accessibilityLabel("Open \(card.title)")
+                IconButton(systemImage: "arrow.up.right", help: "Open \(card.title)") { editing = card }
+                    .opacity(hovering ? 1 : 0)
             }
         }
-        .padding(8)
-        .background(.background, in: RoundedRectangle(cornerRadius: 6))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .overlay(alignment: .leading) {
+            if card.column == .doing {
+                RoundedRectangle(cornerRadius: 2).fill(Column.doing.color).frame(width: 3).padding(.vertical, 10)
+            }
+        }
+        .surface(hovering ? Theme.surfaceRaised : Theme.surface)
+        .shadow(color: .black.opacity(0.25), radius: hovering ? 8 : 2, y: hovering ? 4 : 1)
+        .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.12), value: hovering)
         .draggable(card.id.uuidString) { Text(card.title).padding(6) }
         .contextMenu {
             Button("Open") { editing = card }
@@ -146,20 +173,31 @@ struct CardEditor: View {
     @State private var description = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            TextField("Title", text: $title).textFieldStyle(.roundedBorder).font(.title3)
-            Text("Description (Markdown)").font(.caption).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 7) {
+                Circle().fill(card.column.color).frame(width: 7, height: 7)
+                Text(card.column.title.uppercased()).sectionLabel()
+            }
+            TextField("Title", text: $title)
+                .textFieldStyle(.plain)
+                .font(.system(size: 20, weight: .semibold))
+            Text("DESCRIPTION · MARKDOWN").sectionLabel()
             TextEditor(text: $description)
-                .font(.body.monospaced())
+                .font(.system(size: 13, design: .monospaced))
+                .scrollContentBackground(.hidden)
+                .padding(8)
                 .frame(minHeight: 200)
-                .border(.separator)
-            HStack {
-                Button("Delete", role: .destructive) {
+                .surface(Theme.surfaceRaised, radius: 8)
+            HStack(spacing: 8) {
+                Button("Delete") {
                     store.update { $0.deleteCard(card.id) }
                     dismiss()
                 }
+                .buttonStyle(GhostButtonStyle(danger: true))
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Cancel", role: .cancel) { dismiss() }
+                    .buttonStyle(GhostButtonStyle())
+                    .keyboardShortcut(.cancelAction)
                 Button("Save") {
                     // `card` is the value when editing began; write only what the user changed so concurrent MCP edits to other fields survive.
                     let (title, description) = (title, description)
@@ -169,11 +207,15 @@ struct CardEditor: View {
                         if descriptionChanged { $0.setCardDescription(card.id, description) }
                     }) { dismiss() }
                 }
+                .buttonStyle(AccentButtonStyle())
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .padding()
-        .frame(width: 460, height: 360)
+        .padding(20)
+        .frame(width: 480, height: 400)
+        .background(Theme.surface)
+        .foregroundStyle(Theme.text)
+        .preferredColorScheme(.dark)
         .onAppear {
             title = card.title
             description = card.description ?? ""

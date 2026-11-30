@@ -13,42 +13,37 @@ enum SidebarSection: String, CaseIterable, Identifiable {
     }
 }
 
-/// The selected section, picked from a sidebar in the window or from tabs at the top in the popover.
+/// The selected section, picked from tabs in a top bar. The window and the popover share this layout.
 struct ContentView: View {
     @Environment(DocumentStore.self) private var store
-    /// The popover shows Board / Docs / Sessions as a segmented picker instead of a sidebar.
-    var tabs = false
-    @State private var section: SidebarSection? = .board
+    /// In the window the bar leaves room for the traffic lights, since the title bar is hidden.
+    var popover = false
+    @State private var section: SidebarSection = .board
 
     var body: some View {
-        Group {
-            if tabs {
-                VStack(spacing: 0) {
-                    HStack {
-                        Picker("Section", selection: $section) {
-                            ForEach(SidebarSection.allCases) { Label($0.rawValue, systemImage: $0.icon).tag(Optional($0)) }
-                        }
-                        .pickerStyle(.segmented)
-                        .labelsHidden()
-                        .fixedSize()
-                        Spacer()
-                        LaunchAtLoginToggle()
-                    }
-                    .padding([.horizontal, .top])
-                    detail
+        VStack(spacing: 0) {
+            HStack(spacing: 4) {
+                ForEach(SidebarSection.allCases) { item in
+                    SectionTab(section: item, selected: section == item) { section = item }
                 }
-            } else {
-                NavigationSplitView {
-                    List(SidebarSection.allCases, selection: $section) { section in
-                        Label(section.rawValue, systemImage: section.icon)
-                    }
-                    .safeAreaInset(edge: .bottom) { LaunchAtLoginToggle().padding() }
-                    .navigationSplitViewColumnWidth(160)
-                } detail: {
-                    detail
-                }
+                Spacer()
+                LaunchAtLoginToggle()
             }
+            .padding(.leading, popover ? 12 : 80)
+            .padding(.trailing, 12)
+            // In the window the bar sits in the title bar row, centered on the traffic lights.
+            .frame(height: popover ? 48 : 32)
+            .padding(.vertical, popover ? 0 : 6)
+            .background(Theme.background)
+            .overlay(alignment: .bottom) { Theme.border.frame(height: 1) }
+            detail
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .ignoresSafeArea(.container, edges: popover ? [] : .top)
+        .background(Theme.background)
+        .foregroundStyle(Theme.text)
+        .tint(Theme.accent)
+        .preferredColorScheme(.dark)
         .alert("MenuBoard", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
         } message: {
             Text(store.error ?? "")
@@ -56,11 +51,32 @@ struct ContentView: View {
     }
 
     @ViewBuilder private var detail: some View {
-        switch section ?? .board {
+        switch section {
         case .board: BoardView()
         case .docs: DocsView()
         case .sessions: SessionsView()
         }
+    }
+}
+
+struct SectionTab: View {
+    let section: SidebarSection
+    let selected: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Label(section.rawValue, systemImage: section.icon)
+                .font(.system(size: 13, weight: selected ? .semibold : .medium))
+                .foregroundStyle(selected ? Theme.text : Theme.secondaryText)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(selected ? Theme.surfaceRaised : hovering ? Theme.surface : .clear, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(selected ? Theme.border : .clear))
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
     }
 }
 
@@ -78,7 +94,9 @@ struct LaunchAtLoginToggle: View {
             }
             enabled = SMAppService.mainApp.status == .enabled
         }))
-        .toggleStyle(.checkbox)
-        .font(.caption)
+        .toggleStyle(.switch)
+        .controlSize(.mini)
+        .font(.system(size: 11))
+        .foregroundStyle(Theme.secondaryText)
     }
 }
