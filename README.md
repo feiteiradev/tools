@@ -36,25 +36,18 @@ Claude saves the session you're in (it already knows the ID and folder) with a s
 
 You need macOS 26 or later, Xcode, and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
-**1. Build and run the app**
+**1. Install**
 
 ```sh
-cd MenuBoard
-xcodegen
-open MenuBoard.xcodeproj   # run the MenuBoard scheme
+git clone https://github.com/feiteiradev/tools.git && cd tools
+./install.sh
 ```
 
-It shows up in the Dock and the menu bar, and launches at login (untick **Launch at login** to turn that off).
+This builds everything in Release, puts `MenuBoard.app` in `/Applications`, puts `menuboard-mcp` in `~/.local/bin`, registers it with Claude Code (`--scope user`, so every project gets it), and opens the app. MenuBoard launches at login from then on (switch **Launch at login** off to stop that).
 
-**2. Connect Claude Code**
+**2. Update**
 
-```sh
-cd MenuBoard
-xcodebuild -scheme menuboard-mcp -configuration Release -derivedDataPath build build
-claude mcp add --scope user menuboard -- "$PWD/build/Build/Products/Release/menuboard-mcp"
-```
-
-`--scope user` makes it available in every project.
+`git pull && ./install.sh`. Your data stays where it is.
 
 **3. Keep sessions around longer (recommended)**
 
