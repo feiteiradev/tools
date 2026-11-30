@@ -31,6 +31,16 @@ import MenuBoardCore
     #expect(board.listCards().first?.description == nil)
 }
 
+@Test func renamingToABlankTitleKeepsTheOldTitle() {
+    var board = MenuBoardDocument()
+    let card = board.addCard("Keep me")
+    board.renameCard(card.id, "   ")
+    board.renameCard(card.id, "")
+    #expect(board.listCards().map(\.title) == ["Keep me"])
+    board.renameCard(card.id, "  Trimmed  ")
+    #expect(board.listCards().map(\.title) == ["Trimmed"])
+}
+
 @Test func clearDoneEmptiesOnlyTheDoneColumn() {
     var board = MenuBoardDocument()
     board.addCard("Todo")
