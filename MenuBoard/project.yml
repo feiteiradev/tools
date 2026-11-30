@@ -1,0 +1,30 @@
+name: MenuBoard
+options:
+  bundleIdPrefix: dev.feiteira
+  deploymentTarget:
+    macOS: "26.0"
+packages:
+  MenuBoardCore:
+    path: MenuBoardCore
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+targets:
+  MenuBoard:
+    type: application
+    platform: macOS
+    sources: [App]
+    dependencies:
+      - package: MenuBoardCore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: dev.feiteira.MenuBoard
+  menuboard-mcp:
+    type: tool
+    platform: macOS
+    sources: [MCP]
+    dependencies:
+      - package: MenuBoardCore
