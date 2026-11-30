@@ -16,8 +16,10 @@ extension MenuBoardDocument {
         cards[index].column = column
     }
 
+    /// Trims the title; a blank title keeps the old one.
     public mutating func renameCard(_ id: UUID, _ title: String) {
-        if let index = cards.firstIndex(where: { $0.id == id }) { cards[index].title = title }
+        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !title.isEmpty, let index = cards.firstIndex(where: { $0.id == id }) { cards[index].title = title }
     }
 
     /// Sets the Markdown description; empty text removes it.
