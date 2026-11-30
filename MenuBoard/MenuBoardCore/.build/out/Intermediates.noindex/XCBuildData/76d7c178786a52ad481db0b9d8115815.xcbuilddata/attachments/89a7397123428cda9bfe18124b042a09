@@ -1,0 +1,39 @@
+{
+  "" : {
+    "diagnostics" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/MenuBoardCoreTests-primary.dia",
+    "emit-module-dependencies" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/MenuBoardCoreTests-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/MenuBoardCoreTests-primary-emit-module.dia",
+    "pch" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/MenuBoardCoreTests-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/MenuBoardCoreTests-primary.swiftdeps"
+  },
+  "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/DerivedSources/test_entry_point.swift" : {
+    "const-values" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/test_entry_point.swiftconstvalues",
+    "dependencies" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/test_entry_point.d",
+    "diagnostics" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/test_entry_point.dia",
+    "index-unit-output-path" : "/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/test_entry_point.o",
+    "llvm-bc" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/test_entry_point.bc",
+    "object" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/test_entry_point.o",
+    "swift-dependencies" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/test_entry_point.swiftdeps",
+    "swiftmodule" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/test_entry_point~partial.swiftmodule"
+  },
+  "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/Tests/MenuBoardCoreTests/SavedSessionTests.swift" : {
+    "const-values" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/SavedSessionTests.swiftconstvalues",
+    "dependencies" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/SavedSessionTests.d",
+    "diagnostics" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/SavedSessionTests.dia",
+    "index-unit-output-path" : "/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/SavedSessionTests.o",
+    "llvm-bc" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/SavedSessionTests.bc",
+    "object" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/SavedSessionTests.o",
+    "swift-dependencies" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/SavedSessionTests.swiftdeps",
+    "swiftmodule" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/SavedSessionTests~partial.swiftmodule"
+  },
+  "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/Tests/MenuBoardCoreTests/StoreTests.swift" : {
+    "const-values" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/StoreTests.swiftconstvalues",
+    "dependencies" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/StoreTests.d",
+    "diagnostics" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/StoreTests.dia",
+    "index-unit-output-path" : "/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/StoreTests.o",
+    "llvm-bc" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/StoreTests.bc",
+    "object" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/StoreTests.o",
+    "swift-dependencies" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/StoreTests.swiftdeps",
+    "swiftmodule" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore/.build/out/Intermediates.noindex/MenuBoardCore.build/Debug/MenuBoardCoreTests-p.build/Objects-normal/arm64/StoreTests~partial.swiftmodule"
+  }
+}

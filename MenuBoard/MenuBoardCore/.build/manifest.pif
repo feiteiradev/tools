@@ -5,11 +5,11 @@
       "name" : "MenuBoardCore",
       "path" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore",
       "projects" : [
-        "56a5d1b1f94c083872555af809c20bf073309bb1613ed7ebd1af752cc66e2a00",
+        "d1718913121cf67d37fdc3377c9c4d11a46961de569501ed89f54e3d534b7de9",
         "57517f1f1da3cd8c37a2583fa9e80c8614536292facd5f90ccd0e94e39f67f3a"
       ]
     },
-    "signature" : "11bfbd75789ac84a63a4e15ea9b0a74308eefd68d87a84806910dfab73970d46",
+    "signature" : "124a7bf8e5d722d374ffb9b507b9b93ddd9600995089d27a210e24183a4c7ecc",
     "type" : "workspace"
   },
   {
@@ -205,6 +205,14 @@
                 "path" : "SavedSessionTests.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:menuboardcore::MAINGROUP::REF_2::REF_1",
+                "name" : "StoreTests.swift",
+                "path" : "StoreTests.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
               }
             ],
             "guid" : "PACKAGE:menuboardcore::MAINGROUP::REF_2",
@@ -228,6 +236,14 @@
                 "guid" : "PACKAGE:menuboardcore::MAINGROUP::REF_3::REF_1",
                 "name" : "SavedSession.swift",
                 "path" : "SavedSession.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:menuboardcore::MAINGROUP::REF_3::REF_2",
+                "name" : "Store.swift",
+                "path" : "Store.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
               }
@@ -255,6 +271,14 @@
                 "path" : "SavedSession.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:menuboardcore::MAINGROUP::REF_4::REF_2",
+                "name" : "Store.swift",
+                "path" : "Store.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
               }
             ],
             "guid" : "PACKAGE:menuboardcore::MAINGROUP::REF_4",
@@ -276,16 +300,16 @@
       "projectIsPackage" : "true",
       "projectName" : "MenuBoardCore",
       "targets" : [
-        "aa1f9f1058bd96aa105ad47f4348cd6d06ee4f02c472235472785cdbffd87afb",
+        "6607a2def165c1941f3ad14818d1962b01bf8af3479aeeb765596d1b67af9068",
         "55c07f0d24fb14068e65e3783224f53aed70f2cf5f1d0bc5e3d081e241504cdc",
         "8074d4013d599107b05cd9be38280d0290f61c27df25e506defd351d124acff3",
         "b2451fab463f7c66cecde3d3eb67dba726b891b8345c59933b49662cc2737d75",
-        "1fbe4c77d8fdd4929060c0d83e09f299cd93ece45157c16b5e0d2f8f40770afd",
-        "9273e582adc67ce58cd5bf2da0a4e63c8c50c47a0fe16fab1503ec6749d93219",
+        "ef66e19c6f7fd9d10a374c5392d98c39fd2987d92a291ce5cca53dab404c3fe9",
+        "5cd0ec75ae791303491e6cc84df71da8f3fb16f046551c4348ad444f8d18163f",
         "8742490639839d0149387e71e28b4559ba7ed13ba248d5b3e11b9e401be16c71"
       ]
     },
-    "signature" : "56a5d1b1f94c083872555af809c20bf073309bb1613ed7ebd1af752cc66e2a00",
+    "signature" : "d1718913121cf67d37fdc3377c9c4d11a46961de569501ed89f54e3d534b7de9",
     "type" : "project"
   },
   {
@@ -468,6 +492,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:menuboardcore::MAINGROUP::REF_2::REF_1",
+              "guid" : "PACKAGE-PRODUCT:menuboardcore_MenuBoardCoreTests.MenuBoardCoreTests::BUILDPHASE_0::1",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-PRODUCT:menuboardcore_MenuBoardCoreTests.MenuBoardCoreTests::BUILDPHASE_0",
@@ -511,7 +544,7 @@
       "productTypeIdentifier" : "com.apple.product-type.bundle.unit-test",
       "type" : "standard"
     },
-    "signature" : "aa1f9f1058bd96aa105ad47f4348cd6d06ee4f02c472235472785cdbffd87afb",
+    "signature" : "6607a2def165c1941f3ad14818d1962b01bf8af3479aeeb765596d1b67af9068",
     "type" : "target"
   },
   {
@@ -861,6 +894,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:menuboardcore::MAINGROUP::REF_3::REF_2",
+              "guid" : "PACKAGE-TARGET:MenuBoardCore::BUILDPHASE_0::2",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:MenuBoardCore::BUILDPHASE_0",
@@ -887,7 +929,7 @@
       "productTypeIdentifier" : "org.swift.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "1fbe4c77d8fdd4929060c0d83e09f299cd93ece45157c16b5e0d2f8f40770afd",
+    "signature" : "ef66e19c6f7fd9d10a374c5392d98c39fd2987d92a291ce5cca53dab404c3fe9",
     "type" : "target"
   },
   {
@@ -1174,6 +1216,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:menuboardcore::MAINGROUP::REF_4::REF_2",
+              "guid" : "PACKAGE-TARGET:MenuBoardCore-7BDECBCCCFF3AC13-dynamic::BUILDPHASE_0::2",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:MenuBoardCore-7BDECBCCCFF3AC13-dynamic::BUILDPHASE_0",
@@ -1199,7 +1250,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "9273e582adc67ce58cd5bf2da0a4e63c8c50c47a0fe16fab1503ec6749d93219",
+    "signature" : "5cd0ec75ae791303491e6cc84df71da8f3fb16f046551c4348ad444f8d18163f",
     "type" : "target"
   },
   {
