@@ -63,6 +63,31 @@ func writeTranscript(_ id: String, cwd: String, in projectsDir: URL) throws -> U
     #expect(document.savedSessions.isEmpty)
 }
 
+let otherID = "11111111-2222-3333-4444-555555555555"
+
+@Test func listsNewestFirstAndFiltersByContext() throws {
+    let projects = try makeProjectsDir()
+    try writeTranscript(sessionID, cwd: "/tmp/a", in: projects)
+    try writeTranscript(otherID, cwd: "/tmp/b", in: projects)
+    var document = MenuBoardDocument()
+    try document.saveSession(sessionID, context: "Older: fix login", projectsDir: projects, now: Date(timeIntervalSince1970: 1))
+    try document.saveSession(otherID, context: "Newer: billing\nstripe webhooks", projectsDir: projects, now: Date(timeIntervalSince1970: 2))
+    #expect(document.listSessions().map(\.id) == [otherID, sessionID])
+    #expect(document.listSessions(query: "STRIPE").map(\.id) == [otherID])
+    #expect(document.listSessions()[0].title == "Newer: billing")
+}
+
+@Test func editsContextAndDeletes() throws {
+    let projects = try makeProjectsDir()
+    try writeTranscript(sessionID, cwd: "/tmp/a", in: projects)
+    var document = MenuBoardDocument()
+    try document.saveSession(sessionID, context: "Old", projectsDir: projects)
+    document.editContext(sessionID, "New")
+    #expect(document.listSessions().map(\.context) == ["New"])
+    document.deleteSession(sessionID)
+    #expect(document.listSessions().isEmpty)
+}
+
 @Test func locatingUnknownIDFails() throws {
     let projects = try makeProjectsDir()
     #expect(throws: SavedSessionError.sessionNotFound(sessionID)) {

@@ -44,4 +44,26 @@ extension MenuBoardDocument {
         savedSessions.removeAll { $0.id == id }
         savedSessions.append(session)
     }
+
+    public mutating func editContext(_ id: String, _ context: String) {
+        if let index = savedSessions.firstIndex(where: { $0.id == id }) { savedSessions[index].context = context }
+    }
+
+    public mutating func deleteSession(_ id: String) {
+        savedSessions.removeAll { $0.id == id }
+    }
+
+    /// Saved Sessions newest first, optionally only those whose Context contains `query`.
+    public func listSessions(query: String? = nil) -> [SavedSession] {
+        savedSessions
+            .filter { query?.isEmpty ?? true || $0.context.localizedCaseInsensitiveContains(query!) }
+            .sorted { $0.savedAt > $1.savedAt }
+    }
+}
+
+extension SavedSession {
+    /// The first line of the Context.
+    public var title: String {
+        String(context.prefix { !$0.isNewline })
+    }
 }
