@@ -1,0 +1,4 @@
+module MenuBoardCore {
+header "MenuBoardCore-Swift.h"
+export *
+}

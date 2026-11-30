@@ -1,0 +1,11 @@
+Target dependency graph (4 targets)
+Target 'AllIncludingTests' in project 'Aggregate'
+➜ Explicit dependency on target 'MenuBoardCoreTests-product' in project 'MenuBoardCore'
+➜ Dependency on target 'MenuBoardCoreTests-product' in project 'MenuBoardCore' via transitive dependency through 'MenuBoardCoreTests-test-runner'
+➜ Explicit dependency on target 'MenuBoardCore-product' in project 'MenuBoardCore'
+➜ Explicit dependency on target 'MenuBoardCore' in project 'MenuBoardCore'
+Target 'MenuBoardCore-product' in project 'MenuBoardCore'
+➜ Explicit dependency on target 'MenuBoardCore' in project 'MenuBoardCore'
+Target 'MenuBoardCoreTests-product' in project 'MenuBoardCore'
+➜ Explicit dependency on target 'MenuBoardCore' in project 'MenuBoardCore'
+Target 'MenuBoardCore' in project 'MenuBoardCore' (no dependencies)
