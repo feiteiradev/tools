@@ -70,7 +70,7 @@ extension MenuBoardDocument {
     /// Saved Sessions newest first, optionally only those whose Context contains `query`.
     public func listSessions(query: String? = nil) -> [SavedSession] {
         savedSessions
-            .filter { query?.isEmpty ?? true || $0.context.localizedCaseInsensitiveContains(query!) }
+            .filter { matches(query, $0.context) }
             .sorted { $0.savedAt > $1.savedAt }
     }
 }

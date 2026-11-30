@@ -30,7 +30,7 @@ extension MenuBoardDocument {
     /// Docs most recently updated first, optionally only those whose title or body contains `query`.
     public func listDocs(query: String? = nil) -> [Doc] {
         docs
-            .filter { query?.isEmpty ?? true || $0.title.localizedCaseInsensitiveContains(query!) || $0.body.localizedCaseInsensitiveContains(query!) }
+            .filter { matches(query, $0.title, $0.body) }
             .sorted { $0.updatedAt > $1.updatedAt }
     }
 }

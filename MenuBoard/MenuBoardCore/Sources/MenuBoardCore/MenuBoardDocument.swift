@@ -12,6 +12,13 @@ public struct MenuBoardDocument: Codable, Equatable, Sendable {
     public init() {}
 }
 
+/// The search rule shared by Cards, Docs and Saved Sessions: no query matches everything,
+/// otherwise any field containing it, ignoring case.
+func matches(_ query: String?, _ fields: String?...) -> Bool {
+    guard let query, !query.isEmpty else { return true }
+    return fields.contains { $0?.localizedCaseInsensitiveContains(query) == true }
+}
+
 public enum Column: String, Codable, CaseIterable, Sendable {
     case todo, doing, done
 }

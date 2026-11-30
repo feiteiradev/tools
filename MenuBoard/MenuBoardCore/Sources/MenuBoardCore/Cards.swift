@@ -40,11 +40,7 @@ extension MenuBoardDocument {
     /// optionally only those whose title or description contains `query`.
     public func listCards(query: String? = nil) -> [Card] {
         cards
-            .filter { card in
-                guard let query, !query.isEmpty else { return true }
-                return card.title.localizedCaseInsensitiveContains(query)
-                    || card.description?.localizedCaseInsensitiveContains(query) == true
-            }
+            .filter { matches(query, $0.title, $0.description) }
             .sorted {
             let columns = Column.allCases
             return ($0.column == $1.column)

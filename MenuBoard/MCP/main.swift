@@ -194,13 +194,9 @@ func callTool(_ name: String, _ args: [String: Any]) throws -> String {
     }
 }
 
+/// Core errors (e.g. SavedSessionError) carry their own `errorDescription`, which `localizedDescription` returns.
 func message(_ error: Error) -> String {
-    switch error {
-    case let e as ToolError: e.message
-    case SavedSessionError.noSessionID: "No session ID found in the given id."
-    case SavedSessionError.sessionNotFound(let id): "No Claude Code transcript found for session \(id)."
-    default: error.localizedDescription
-    }
+    (error as? ToolError)?.message ?? error.localizedDescription
 }
 
 @MainActor func handle(_ request: [String: Any]) -> [String: Any]? {
