@@ -16,6 +16,11 @@ let sessionID = "0f8c2a3e-5b1d-4c7a-9e2f-1a2b3c4d5e6f"
     #expect(throws: SavedSessionError.noSessionID) { try parseSessionID("claude --resume later") }
 }
 
+@Test func errorsExplainThemselvesForThePasteBox() {
+    #expect(SavedSessionError.noSessionID.localizedDescription == "No session ID found. Paste a session ID or the `claude --resume <id>` line.")
+    #expect(SavedSessionError.sessionNotFound(sessionID).localizedDescription == "No Claude Code session with ID \(sessionID) was found.")
+}
+
 /// A temporary Claude projects folder holding hand-written transcripts.
 func makeProjectsDir() throws -> URL {
     let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
