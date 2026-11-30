@@ -5,11 +5,11 @@
       "name" : "MenuBoardCore",
       "path" : "/Users/pedrofeiteira/Documents/dev/tools/.claude/worktrees/agent-ac8e589b7b18fc132/MenuBoard/MenuBoardCore",
       "projects" : [
-        "8d9a633851b033401c263f756c9a8b492200779a41d0c48295e35e786cfda8e0",
+        "56a5d1b1f94c083872555af809c20bf073309bb1613ed7ebd1af752cc66e2a00",
         "57517f1f1da3cd8c37a2583fa9e80c8614536292facd5f90ccd0e94e39f67f3a"
       ]
     },
-    "signature" : "4ee555e78a4c4e00d3c033dda36c256729398a4b3930665a3fa73ba29387ebb6",
+    "signature" : "11bfbd75789ac84a63a4e15ea9b0a74308eefd68d87a84806910dfab73970d46",
     "type" : "workspace"
   },
   {
@@ -218,6 +218,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:menuboardcore::MAINGROUP::REF_3::REF_0",
+                "name" : "MenuBoardDocument.swift",
+                "path" : "MenuBoardDocument.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:menuboardcore::MAINGROUP::REF_3::REF_1",
                 "name" : "SavedSession.swift",
                 "path" : "SavedSession.swift",
                 "sourceTree" : "<group>",
@@ -235,6 +243,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:menuboardcore::MAINGROUP::REF_4::REF_0",
+                "name" : "MenuBoardDocument.swift",
+                "path" : "MenuBoardDocument.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:menuboardcore::MAINGROUP::REF_4::REF_1",
                 "name" : "SavedSession.swift",
                 "path" : "SavedSession.swift",
                 "sourceTree" : "<group>",
@@ -264,12 +280,12 @@
         "55c07f0d24fb14068e65e3783224f53aed70f2cf5f1d0bc5e3d081e241504cdc",
         "8074d4013d599107b05cd9be38280d0290f61c27df25e506defd351d124acff3",
         "b2451fab463f7c66cecde3d3eb67dba726b891b8345c59933b49662cc2737d75",
-        "d34aed81292399782bffb4550d6fffd55b0cbd6aefde49887d8a0e390c47859e",
-        "a8eff3259af54cb32f11b302870bbb01b8ba79437cbf5c482306823af52aa8a8",
+        "1fbe4c77d8fdd4929060c0d83e09f299cd93ece45157c16b5e0d2f8f40770afd",
+        "9273e582adc67ce58cd5bf2da0a4e63c8c50c47a0fe16fab1503ec6749d93219",
         "8742490639839d0149387e71e28b4559ba7ed13ba248d5b3e11b9e401be16c71"
       ]
     },
-    "signature" : "8d9a633851b033401c263f756c9a8b492200779a41d0c48295e35e786cfda8e0",
+    "signature" : "56a5d1b1f94c083872555af809c20bf073309bb1613ed7ebd1af752cc66e2a00",
     "type" : "project"
   },
   {
@@ -836,6 +852,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:menuboardcore::MAINGROUP::REF_3::REF_1",
+              "guid" : "PACKAGE-TARGET:MenuBoardCore::BUILDPHASE_0::1",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:MenuBoardCore::BUILDPHASE_0",
@@ -862,7 +887,7 @@
       "productTypeIdentifier" : "org.swift.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "d34aed81292399782bffb4550d6fffd55b0cbd6aefde49887d8a0e390c47859e",
+    "signature" : "1fbe4c77d8fdd4929060c0d83e09f299cd93ece45157c16b5e0d2f8f40770afd",
     "type" : "target"
   },
   {
@@ -1140,6 +1165,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:menuboardcore::MAINGROUP::REF_4::REF_1",
+              "guid" : "PACKAGE-TARGET:MenuBoardCore-7BDECBCCCFF3AC13-dynamic::BUILDPHASE_0::1",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:MenuBoardCore-7BDECBCCCFF3AC13-dynamic::BUILDPHASE_0",
@@ -1165,7 +1199,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "a8eff3259af54cb32f11b302870bbb01b8ba79437cbf5c482306823af52aa8a8",
+    "signature" : "9273e582adc67ce58cd5bf2da0a4e63c8c50c47a0fe16fab1503ec6749d93219",
     "type" : "target"
   },
   {

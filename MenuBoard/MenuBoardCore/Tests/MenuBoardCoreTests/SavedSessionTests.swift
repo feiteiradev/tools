@@ -44,6 +44,25 @@ func writeTranscript(_ id: String, cwd: String, in projectsDir: URL) throws -> U
     #expect(try locateSession(sessionID, projectsDir: projects) == "/Users/me/my-app.v2/sub-dir")
 }
 
+@Test func savingTheSameIDTwiceUpdatesTheEntry() throws {
+    let projects = try makeProjectsDir()
+    try writeTranscript(sessionID, cwd: "/tmp/app", in: projects)
+    var document = MenuBoardDocument()
+    try document.saveSession(sessionID, context: "First\nmore", projectsDir: projects)
+    try document.saveSession(sessionID, context: "Second", projectsDir: projects)
+    #expect(document.savedSessions.count == 1)
+    #expect(document.savedSessions[0].context == "Second")
+    #expect(document.savedSessions[0].folder == "/tmp/app")
+}
+
+@Test func savingUnknownIDFails() throws {
+    var document = MenuBoardDocument()
+    #expect(throws: SavedSessionError.sessionNotFound(sessionID)) {
+        try document.saveSession(sessionID, context: "x", projectsDir: try makeProjectsDir())
+    }
+    #expect(document.savedSessions.isEmpty)
+}
+
 @Test func locatingUnknownIDFails() throws {
     let projects = try makeProjectsDir()
     #expect(throws: SavedSessionError.sessionNotFound(sessionID)) {

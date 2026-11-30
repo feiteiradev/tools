@@ -36,3 +36,12 @@ public func locateSession(_ id: String, projectsDir: URL = defaultClaudeProjects
     }
     throw SavedSessionError.sessionNotFound(id)
 }
+
+extension MenuBoardDocument {
+    /// Saves a session, or updates the entry already saved under that ID.
+    public mutating func saveSession(_ id: String, context: String, projectsDir: URL = defaultClaudeProjectsDir, now: Date = Date()) throws {
+        let session = SavedSession(id: id, folder: try locateSession(id, projectsDir: projectsDir), context: context, savedAt: now)
+        savedSessions.removeAll { $0.id == id }
+        savedSessions.append(session)
+    }
+}
