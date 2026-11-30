@@ -96,6 +96,7 @@ struct SessionRow: View {
         }
         .padding(.vertical, 4)
         .onAppear { draft = session.context }
-        .onChange(of: session.context) { _, new in draft = new }
+        // Take outside changes (e.g. from the MCP server) unless the user has an unsaved draft.
+        .onChange(of: session.context) { old, new in if draft == old { draft = new } }
     }
 }
