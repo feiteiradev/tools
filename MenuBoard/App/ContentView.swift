@@ -40,15 +40,20 @@ struct ContentView: View {
 }
 
 struct LaunchAtLoginToggle: View {
+    @Environment(DocumentStore.self) private var store
     @State private var enabled = SMAppService.mainApp.status == .enabled
 
     var body: some View {
-        Toggle("Launch at login", isOn: $enabled)
-            .toggleStyle(.checkbox)
-            .font(.caption)
-            .onChange(of: enabled) { _, on in
-                try? on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
-                enabled = SMAppService.mainApp.status == .enabled
+        // A Binding, not onChange: resetting `enabled` after a failure must not trigger the opposite call.
+        Toggle("Launch at login", isOn: Binding(get: { enabled }, set: { on in
+            do {
+                try on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
+            } catch {
+                store.error = "Could not turn \(on ? "on" : "off") launch at login: \(error.localizedDescription)"
             }
+            enabled = SMAppService.mainApp.status == .enabled
+        }))
+        .toggleStyle(.checkbox)
+        .font(.caption)
     }
 }
