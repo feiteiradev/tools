@@ -66,4 +66,14 @@ extension SavedSession {
     public var title: String {
         String(context.prefix { !$0.isNewline })
     }
+
+    /// True once Claude Code has cleaned up the transcript, so the session can no longer be resumed.
+    public func isExpired(projectsDir: URL = defaultClaudeProjectsDir) -> Bool {
+        transcriptURL(id, projectsDir: projectsDir) == nil
+    }
+
+    /// `cd <folder> && claude --resume <id>`, with the folder single-quoted for the shell.
+    public var resumeCommand: String {
+        "cd '\(folder.replacing("'", with: #"'\''"#))' && claude --resume \(id)"
+    }
 }

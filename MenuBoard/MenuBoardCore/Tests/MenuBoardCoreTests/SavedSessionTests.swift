@@ -88,6 +88,23 @@ let otherID = "11111111-2222-3333-4444-555555555555"
     #expect(document.listSessions().isEmpty)
 }
 
+@Test func isExpiredOnceTranscriptIsRemoved() throws {
+    let projects = try makeProjectsDir()
+    let transcript = try writeTranscript(sessionID, cwd: "/tmp/a", in: projects)
+    var document = MenuBoardDocument()
+    try document.saveSession(sessionID, context: "Keep me", projectsDir: projects)
+    let session = document.listSessions()[0]
+    #expect(!session.isExpired(projectsDir: projects))
+    try FileManager.default.removeItem(at: transcript)
+    #expect(session.isExpired(projectsDir: projects))
+    #expect(document.listSessions().map(\.context) == ["Keep me"])
+}
+
+@Test func resumeCommandQuotesFolder() {
+    let session = SavedSession(id: sessionID, folder: "/Users/me/My Project/it's here", context: "")
+    #expect(session.resumeCommand == #"cd '/Users/me/My Project/it'\''s here' && claude --resume \#(sessionID)"#)
+}
+
 @Test func locatingUnknownIDFails() throws {
     let projects = try makeProjectsDir()
     #expect(throws: SavedSessionError.sessionNotFound(sessionID)) {
