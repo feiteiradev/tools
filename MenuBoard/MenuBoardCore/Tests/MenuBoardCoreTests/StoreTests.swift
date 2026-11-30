@@ -16,13 +16,13 @@ func makeDataFileURL() -> URL {
     #expect(try Store(url: url).load().savedSessions.map(\.context) == ["Hi"])
 }
 
-@Test func secondWriterDoesNotLoseFirstWritersChange() throws {
+@Test func concurrentWritersFromSeparateStoresLoseNoChange() throws {
     let url = makeDataFileURL()
-    let app = Store(url: url)
-    let mcp = Store(url: url)
-    _ = try app.load()
-    _ = try mcp.load()
-    try app.update { $0.savedSessions.append(SavedSession(id: sessionID, folder: "/tmp/a", context: "from app")) }
-    try mcp.update { $0.savedSessions.append(SavedSession(id: otherID, folder: "/tmp/b", context: "from mcp")) }
-    #expect(Set(try app.load().savedSessions.map(\.context)) == ["from app", "from mcp"])
+    try Store(url: url).update { _ in } // create the file first so every writer reads real JSON
+    let writes = 50
+    DispatchQueue.concurrentPerform(iterations: writes) { i in
+        // Each write uses its own Store instance, as the app and the MCP server each do.
+        _ = try? Store(url: url).update { $0.addCard("Card \(i)") }
+    }
+    #expect(Set(try Store(url: url).load().cards.map(\.title)) == Set((0..<writes).map { "Card \($0)" }))
 }
