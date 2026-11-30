@@ -36,3 +36,10 @@ import MenuBoardCore
     document.updateDoc(id, body: "Fresh", now: Date(timeIntervalSince1970: 20))
     #expect(document.doc(id) == Doc(id: id, title: "New", body: "Fresh", updatedAt: Date(timeIntervalSince1970: 20)))
 }
+
+@Test func updateWithUnchangedTextKeepsUpdatedAt() {
+    var document = MenuBoardDocument()
+    let id = document.createDoc(title: "Same", body: "Body", now: Date(timeIntervalSince1970: 0))
+    document.updateDoc(id, title: "Same", body: "Body", now: Date(timeIntervalSince1970: 10))
+    #expect(document.doc(id)?.updatedAt == Date(timeIntervalSince1970: 0))
+}

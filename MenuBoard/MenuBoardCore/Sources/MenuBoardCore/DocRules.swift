@@ -10,11 +10,13 @@ extension MenuBoardDocument {
     }
 
     /// Changes the title and/or body; a nil argument leaves that field as it was.
+    /// `updatedAt` moves only when the text actually changes, so a save of unchanged text does not reorder the list.
     public mutating func updateDoc(_ id: UUID, title: String? = nil, body: String? = nil, now: Date = Date()) {
         guard let index = docs.firstIndex(where: { $0.id == id }) else { return }
+        let before = docs[index]
         if let title { docs[index].title = title }
         if let body { docs[index].body = body }
-        docs[index].updatedAt = now
+        if docs[index] != before { docs[index].updatedAt = now }
     }
 
     public mutating func deleteDoc(_ id: UUID) {
