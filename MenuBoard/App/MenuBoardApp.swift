@@ -33,7 +33,7 @@ struct MenuBoardApp: App {
                 .frame(minWidth: 700, minHeight: 450)
         }
         MenuBarExtra("MenuBoard", systemImage: "rectangle.3.group") {
-            ContentView()
+            ContentView(tabs: true)
                 .environment(store)
                 .frame(width: 700, height: 500)
         }

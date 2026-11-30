@@ -13,28 +13,53 @@ enum SidebarSection: String, CaseIterable, Identifiable {
     }
 }
 
-/// Sidebar plus the selected section; the window and the popover both show this.
+/// The selected section, picked from a sidebar in the window or from tabs at the top in the popover.
 struct ContentView: View {
     @Environment(DocumentStore.self) private var store
+    /// The popover shows Board / Docs / Sessions as a segmented picker instead of a sidebar.
+    var tabs = false
     @State private var section: SidebarSection? = .board
 
     var body: some View {
-        NavigationSplitView {
-            List(SidebarSection.allCases, selection: $section) { section in
-                Label(section.rawValue, systemImage: section.icon)
-            }
-            .safeAreaInset(edge: .bottom) { LaunchAtLoginToggle().padding() }
-            .navigationSplitViewColumnWidth(160)
-        } detail: {
-            switch section ?? .board {
-            case .board: BoardView()
-            case .docs: DocsView()
-            case .sessions: SessionsView()
+        Group {
+            if tabs {
+                VStack(spacing: 0) {
+                    HStack {
+                        Picker("Section", selection: $section) {
+                            ForEach(SidebarSection.allCases) { Label($0.rawValue, systemImage: $0.icon).tag(Optional($0)) }
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .fixedSize()
+                        Spacer()
+                        LaunchAtLoginToggle()
+                    }
+                    .padding([.horizontal, .top])
+                    detail
+                }
+            } else {
+                NavigationSplitView {
+                    List(SidebarSection.allCases, selection: $section) { section in
+                        Label(section.rawValue, systemImage: section.icon)
+                    }
+                    .safeAreaInset(edge: .bottom) { LaunchAtLoginToggle().padding() }
+                    .navigationSplitViewColumnWidth(160)
+                } detail: {
+                    detail
+                }
             }
         }
         .alert("MenuBoard", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
         } message: {
             Text(store.error ?? "")
+        }
+    }
+
+    @ViewBuilder private var detail: some View {
+        switch section ?? .board {
+        case .board: BoardView()
+        case .docs: DocsView()
+        case .sessions: SessionsView()
         }
     }
 }
