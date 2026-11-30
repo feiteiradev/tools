@@ -60,6 +60,23 @@ func writeTranscript(_ id: String, cwd: String, in projectsDir: URL) throws -> U
     #expect(document.savedSessions[0].folder == "/tmp/app")
 }
 
+@Test func savingWithoutContextUsesFolderName() throws {
+    let projects = try makeProjectsDir()
+    try writeTranscript(sessionID, cwd: "/Users/me/my-app", in: projects)
+    var document = MenuBoardDocument()
+    try document.saveSession(sessionID, projectsDir: projects)
+    #expect(document.savedSessions[0].context == "my-app")
+}
+
+@Test func resavingWithoutContextKeepsTheWrittenContext() throws {
+    let projects = try makeProjectsDir()
+    try writeTranscript(sessionID, cwd: "/tmp/app", in: projects)
+    var document = MenuBoardDocument()
+    try document.saveSession(sessionID, context: "Billing work", projectsDir: projects)
+    try document.saveSession(sessionID, context: "  ", projectsDir: projects)
+    #expect(document.savedSessions[0].context == "Billing work")
+}
+
 @Test func savingUnknownIDFails() throws {
     var document = MenuBoardDocument()
     #expect(throws: SavedSessionError.sessionNotFound(sessionID)) {
