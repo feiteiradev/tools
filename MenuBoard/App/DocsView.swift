@@ -110,8 +110,12 @@ struct DocEditor: View {
     }
 
     private func save() {
-        guard title != doc.title || text != doc.body else { return }
-        let (id, title, text) = (doc.id, title, text)
-        store.update { $0.updateDoc(id, title: title, body: text) }
+        // `doc` holds the last known saved values (drafts adopt outside changes when untouched),
+        // so write only the fields the user changed and leave concurrent MCP edits to the others alone.
+        let newTitle = title != doc.title ? title : nil
+        let newBody = text != doc.body ? text : nil
+        guard newTitle != nil || newBody != nil else { return }
+        let id = doc.id
+        store.update { $0.updateDoc(id, title: newTitle, body: newBody) }
     }
 }

@@ -161,8 +161,13 @@ struct CardEditor: View {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Save") {
+                    // `card` is the value when editing began; write only what the user changed so concurrent MCP edits to other fields survive.
                     let (title, description) = (title, description)
-                    if store.update({ $0.renameCard(card.id, title); $0.setCardDescription(card.id, description) }) { dismiss() }
+                    let (titleChanged, descriptionChanged) = (title != card.title, description != (card.description ?? ""))
+                    if store.update({
+                        if titleChanged { $0.renameCard(card.id, title) }
+                        if descriptionChanged { $0.setCardDescription(card.id, description) }
+                    }) { dismiss() }
                 }
                 .keyboardShortcut(.defaultAction)
             }
