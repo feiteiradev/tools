@@ -40,6 +40,7 @@ struct ToolsApp: App {
         MenuBarExtra("tools", systemImage: "rectangle.3.group") {
             QuickPanel()
                 .environment(store)
+                .environment(updater)
         }
         .menuBarExtraStyle(.window)
         Settings {
