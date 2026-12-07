@@ -43,3 +43,4 @@ fi
 
 open "$APP_DIR/tools.app"
 echo "✓ Installed. tools is in the menu bar; restart Claude Code sessions to pick up the MCP server."
+echo "  If an old MenuBoard entry is left in System Settings > General > Login Items, remove it there."

@@ -2,7 +2,7 @@ import Foundation
 import ToolsCore
 import Observation
 
-/// The one in-memory copy of the tools document that the window and the popover both render.
+/// The one in-memory copy of the tools document that the Window and the Quick Panel both render.
 /// Every change goes through ToolsCore's coordinated `Store.update`, and the data file's folder
 /// is watched so changes made by the MCP server show up without a restart.
 @MainActor @Observable

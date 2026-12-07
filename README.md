@@ -82,9 +82,9 @@ An unknown `id` comes back as an error result, so Claude knows nothing changed.
 ## How it fits together
 
 ```
- Claude Code ──stdio──▶ tools-mcp ─┐
-                                    ├──▶ ToolsCore ──▶ data.json
- You ──▶ tools (window + popover) ──┘
+ Claude Code ──stdio──▶ tools-mcp ─────┐
+                                       ├──▶ ToolsCore ──▶ data.json
+ You ──▶ tools (Window + Quick Panel) ─┘
 ```
 
 - **ToolsCore** is a Swift package with every rule in it: parsing a pasted session, finding its folder, Expired, the Resume Command, the Board and Docs. It's the part with tests.
