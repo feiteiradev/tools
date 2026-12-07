@@ -15,6 +15,16 @@ public struct Version: Comparable, Sendable, CustomStringConvertible {
         self.init(String(tag.dropFirst()))
     }
 
+    /// The Versions in `git ls-remote --tags` output, whose lines look like "<sha>\trefs/tags/v1.0.0".
+    /// Peeled "^{}" lines, tags that aren't Versions and any other line are skipped.
+    public static func all(lsRemote output: String) -> [Version] {
+        output.split(separator: "\n").compactMap { line in
+            let fields = line.split(separator: "\t")
+            guard fields.count == 2, fields[1].hasPrefix("refs/tags/") else { return nil }
+            return Version(tag: String(fields[1].dropFirst("refs/tags/".count)))
+        }
+    }
+
     public var description: String { parts.map(String.init).joined(separator: ".") }
     public var tag: String { "v\(description)" }
 
@@ -24,13 +34,23 @@ public struct Version: Comparable, Sendable, CustomStringConvertible {
 public enum UpdateDecision: Equatable, Sendable {
     case upToDate
     case updateAvailable(Version)
-    /// A newer Version exists, but the checkout has local changes, so it can't be applied.
-    case blocked(Version)
+    /// A newer Version exists, but the checkout isn't in a state to fast-forward to it safely.
+    case blocked(Version, UpdateBlock)
 }
 
-/// Decides whether to offer an Update, from the installed Version, the remote's tag names and whether the checkout is clean.
-public func updateDecision(installed: String, tags: [String], checkoutIsClean: Bool) -> UpdateDecision {
-    guard let newest = tags.compactMap(Version.init(tag:)).max(),
-          let installed = Version(installed), newest > installed else { return .upToDate }
-    return checkoutIsClean ? .updateAvailable(newest) : .blocked(newest)
+/// Why an Update can't be applied.
+public enum UpdateBlock: Equatable, Sendable {
+    /// Uncommitted changes to tracked files.
+    case localChanges
+    /// The checkout is on another branch (empty when HEAD is detached); an Update only fast-forwards `main`.
+    case notOnMain(String)
+}
+
+/// Decides whether to offer an Update, from the installed Version (nil when unknown), the remote's Versions,
+/// and the checkout's current branch and clean state.
+public func updateDecision(installed: Version?, versions: [Version], branch: String, checkoutIsClean: Bool) -> UpdateDecision {
+    guard let newest = versions.max(), let installed, newest > installed else { return .upToDate }
+    if !checkoutIsClean { return .blocked(newest, .localChanges) }
+    if branch != "main" { return .blocked(newest, .notOnMain(branch)) }
+    return .updateAvailable(newest)
 }

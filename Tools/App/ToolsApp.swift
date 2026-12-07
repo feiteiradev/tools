@@ -44,7 +44,7 @@ struct ToolsApp: App {
         }
         .menuBarExtraStyle(.window)
         Settings {
-            AboutView().environment(updater)
+            SettingsView().environment(updater)
         }
     }
 }

@@ -57,7 +57,7 @@ struct QuickPanel: View {
             Theme.border.frame(height: 1)
             HStack {
                 Button("Open tools", action: openMainWindow).buttonStyle(GhostButtonStyle())
-                if updater.updateAvailable {
+                if updater.newerVersionExists {
                     // The Update itself runs from Settings, where its status and any error output show.
                     Button("Update available") {
                         NSApp.activate()

@@ -2,7 +2,7 @@ import SwiftUI
 import ToolsCore
 
 /// The Settings window (⌘,): installed Version and commit, Update status, and the Update button.
-struct AboutView: View {
+struct SettingsView: View {
     @Environment(Updater.self) private var updater
 
     private var status: String {
@@ -12,14 +12,16 @@ struct AboutView: View {
         case nil: return "Not checked yet."
         case .upToDate: return "Up to date."
         case .updateAvailable(let version): return "Update available: \(version)"
-        case .blocked(let version): return "\(version) is available, but the checkout has local changes. Commit or discard them first."
+        case .blocked(let version, .localChanges): return "\(version) is available, but the checkout has local changes. Commit or discard them first."
+        case .blocked(let version, .notOnMain(let branch)):
+            return "\(version) is available, but the checkout is on \(branch.isEmpty ? "no branch" : "the branch \(branch)"). Switch it to main first."
         }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("tools").font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.text)
-            Text("Version \(updater.version) (\(updater.commit))")
+            Text("Version \(updater.version?.description ?? "?") (\(updater.commit))")
                 .font(.system(size: 13)).foregroundStyle(Theme.secondaryText).textSelection(.enabled)
             Text(status).font(.system(size: 13)).foregroundStyle(Theme.text)
             if let error = updater.error {
