@@ -7,6 +7,7 @@ import SwiftUI
 struct ToolsApp: App {
     @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
     @State private var store: DocumentStore
+    @State private var updater: Updater
 
     /// `-dataFile <path>` on launch points the app at another data file (for trying it out).
     static let dataOverride = UserDefaults.standard.string(forKey: "dataFile")
@@ -24,6 +25,9 @@ struct ToolsApp: App {
             UserDefaults.standard.set(true, forKey: "didSetUpLoginItem")
         }
         _store = State(initialValue: store)
+        let updater = Updater()
+        updater.startChecking()
+        _updater = State(initialValue: updater)
     }
 
     var body: some Scene {
@@ -36,8 +40,12 @@ struct ToolsApp: App {
         MenuBarExtra("tools", systemImage: "rectangle.3.group") {
             QuickPanel()
                 .environment(store)
+                .environment(updater)
         }
         .menuBarExtraStyle(.window)
+        Settings {
+            AboutView().environment(updater)
+        }
     }
 }
 

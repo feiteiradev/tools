@@ -47,7 +47,7 @@ This builds everything in Release, puts `tools.app` in `/Applications`, puts `to
 
 **2. Update**
 
-`git pull && ./install.sh`. Your data stays where it is.
+tools checks for a newer Version (a `vX.Y.Z` tag) on launch and every 6 hours. Open **Settings** (⌘,) to see the installed Version and click **Update**: it fast-forwards your checkout to the new tag and reruns `install.sh`. It refuses while the checkout has local changes. Your data stays where it is.
 
 **3. Keep sessions around longer (recommended)**
 
