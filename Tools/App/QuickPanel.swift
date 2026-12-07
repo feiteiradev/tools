@@ -6,6 +6,8 @@ import SwiftUI
 struct QuickPanel: View {
     @Environment(DocumentStore.self) private var store
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
+    @Environment(Updater.self) private var updater
     @AppStorage("section") private var section: SidebarSection = .board
     @State private var newTitle = ""
     @State private var query = ""
@@ -55,6 +57,14 @@ struct QuickPanel: View {
             Theme.border.frame(height: 1)
             HStack {
                 Button("Open tools", action: openMainWindow).buttonStyle(GhostButtonStyle())
+                if updater.updateAvailable {
+                    // The Update itself runs from Settings, where its status and any error output show.
+                    Button("Update available") {
+                        NSApp.activate()
+                        openSettings()
+                    }
+                    .buttonStyle(GhostButtonStyle())
+                }
                 Spacer()
                 Button("Quit") { NSApp.terminate(nil) }.buttonStyle(GhostButtonStyle())
             }
