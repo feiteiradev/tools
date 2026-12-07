@@ -1,10 +1,10 @@
 import AppKit
-import MenuBoardCore
+import ToolsCore
 import ServiceManagement
 import SwiftUI
 
 @main
-struct MenuBoardApp: App {
+struct ToolsApp: App {
     @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
     @State private var store: DocumentStore
 
@@ -27,13 +27,13 @@ struct MenuBoardApp: App {
     }
 
     var body: some Scene {
-        Window("MenuBoard", id: "main") {
+        Window("tools", id: "main") {
             ContentView()
                 .environment(store)
                 .frame(minWidth: 760, minHeight: 480)
         }
         .windowStyle(.hiddenTitleBar)
-        MenuBarExtra("MenuBoard", systemImage: "rectangle.3.group") {
+        MenuBarExtra("tools", systemImage: "rectangle.3.group") {
             ContentView(popover: true)
                 .environment(store)
                 .frame(width: 700, height: 500)

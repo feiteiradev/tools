@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reads and writes the MenuBoard JSON file with file coordination, so the app and the MCP server
+/// Reads and writes the tools JSON file with file coordination, so the app and the MCP server
 /// never overwrite each other's changes.
 /// shortcut: safe for one user with occasional concurrent writes, not heavy concurrent writing.
 public struct Store: Sendable {
@@ -13,8 +13,8 @@ public struct Store: Sendable {
     }
 
     /// The document on disk; empty if the file does not exist yet.
-    public func load() throws -> MenuBoardDocument {
-        var result: Result<MenuBoardDocument, Error> = .success(MenuBoardDocument())
+    public func load() throws -> ToolsDocument {
+        var result: Result<ToolsDocument, Error> = .success(ToolsDocument())
         var coordinationError: NSError?
         NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinationError) { url in
             result = Result { try Self.read(url) }
@@ -26,9 +26,9 @@ public struct Store: Sendable {
     /// Reads the latest document, applies `change` and writes it back, all inside one coordinated write.
     /// Returns the changed document.
     @discardableResult
-    public func update(_ change: (inout MenuBoardDocument) throws -> Void) throws -> MenuBoardDocument {
+    public func update(_ change: (inout ToolsDocument) throws -> Void) throws -> ToolsDocument {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        var result: Result<MenuBoardDocument, Error> = .success(MenuBoardDocument())
+        var result: Result<ToolsDocument, Error> = .success(ToolsDocument())
         var coordinationError: NSError?
         NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &coordinationError) { url in
             result = Result {
@@ -44,8 +44,8 @@ public struct Store: Sendable {
         return try result.get()
     }
 
-    private static func read(_ url: URL) throws -> MenuBoardDocument {
-        guard FileManager.default.fileExists(atPath: url.path) else { return MenuBoardDocument() }
-        return try JSONDecoder().decode(MenuBoardDocument.self, from: Data(contentsOf: url))
+    private static func read(_ url: URL) throws -> ToolsDocument {
+        guard FileManager.default.fileExists(atPath: url.path) else { return ToolsDocument() }
+        return try JSONDecoder().decode(ToolsDocument.self, from: Data(contentsOf: url))
     }
 }

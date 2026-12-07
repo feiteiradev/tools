@@ -1,4 +1,4 @@
-import MenuBoardCore
+import ToolsCore
 import SwiftUI
 
 extension Column {
@@ -11,7 +11,7 @@ extension Column {
     }
 }
 
-/// The Board: three columns of Cards. All rules live in MenuBoardCore; this only renders and forwards.
+/// The Board: three columns of Cards. All rules live in ToolsCore; this only renders and forwards.
 struct BoardView: View {
     @Environment(DocumentStore.self) private var store
     @State private var newTitle = ""

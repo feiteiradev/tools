@@ -1,6 +1,6 @@
 import Foundation
 
-extension MenuBoardDocument {
+extension ToolsDocument {
     /// Adds a Doc and returns its ID.
     @discardableResult
     public mutating func createDoc(title: String, body: String, now: Date = Date()) -> UUID {

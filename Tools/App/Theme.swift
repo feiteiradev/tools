@@ -1,4 +1,4 @@
-import MenuBoardCore
+import ToolsCore
 import SwiftUI
 
 /// The app's look: a dark, Raycast/Linear-style palette with one violet accent. Views use these instead of system colors.

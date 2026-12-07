@@ -1,11 +1,11 @@
-name: MenuBoard
+name: Tools
 options:
   bundleIdPrefix: dev.feiteira
   deploymentTarget:
     macOS: "26.0"
 packages:
-  MenuBoardCore:
-    path: MenuBoardCore
+  ToolsCore:
+    path: ToolsCore
   MarkdownUI:
     url: https://github.com/gonzalezreal/swift-markdown-ui
     exactVersion: 2.4.1
@@ -15,20 +15,20 @@ settings:
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Manual
 targets:
-  MenuBoard:
+  tools:
     type: application
     platform: macOS
     sources: [App]
     dependencies:
-      - package: MenuBoardCore
+      - package: ToolsCore
       - package: MarkdownUI
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: dev.feiteira.MenuBoard
-  menuboard-mcp:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.feiteira.tools
+  tools-mcp:
     type: tool
     platform: macOS
     sources: [MCP]
     dependencies:
-      - package: MenuBoardCore
+      - package: ToolsCore

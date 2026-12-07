@@ -1,13 +1,13 @@
 import Foundation
-import MenuBoardCore
+import ToolsCore
 import Observation
 
-/// The one in-memory copy of the MenuBoard document that the window and the popover both render.
-/// Every change goes through MenuBoardCore's coordinated `Store.update`, and the data file's folder
+/// The one in-memory copy of the tools document that the window and the popover both render.
+/// Every change goes through ToolsCore's coordinated `Store.update`, and the data file's folder
 /// is watched so changes made by the MCP server show up without a restart.
 @MainActor @Observable
 final class DocumentStore {
-    private(set) var document = MenuBoardDocument()
+    private(set) var document = ToolsDocument()
     /// The last load or save failure, shown to the user.
     var error: String?
 
@@ -22,7 +22,7 @@ final class DocumentStore {
 
     /// Applies `change` to the latest document on disk and saves it. Returns false if it failed.
     @discardableResult
-    func update(_ change: (inout MenuBoardDocument) throws -> Void) -> Bool {
+    func update(_ change: (inout ToolsDocument) throws -> Void) -> Bool {
         do {
             document = try store.update(change)
             return true

@@ -1,5 +1,5 @@
 import MarkdownUI
-import MenuBoardCore
+import ToolsCore
 import SwiftUI
 
 /// Flat list of Docs with search on the left, the selected Doc on the right.

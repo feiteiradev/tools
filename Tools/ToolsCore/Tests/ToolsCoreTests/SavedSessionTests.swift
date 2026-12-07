@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import MenuBoardCore
+import ToolsCore
 
 let sessionID = "0f8c2a3e-5b1d-4c7a-9e2f-1a2b3c4d5e6f"
 
@@ -52,7 +52,7 @@ func writeTranscript(_ id: String, cwd: String, in projectsDir: URL) throws -> U
 @Test func savingTheSameIDTwiceUpdatesTheEntry() throws {
     let projects = try makeProjectsDir()
     try writeTranscript(sessionID, cwd: "/tmp/app", in: projects)
-    var document = MenuBoardDocument()
+    var document = ToolsDocument()
     try document.saveSession(sessionID, context: "First\nmore", projectsDir: projects)
     try document.saveSession(sessionID, context: "Second", projectsDir: projects)
     #expect(document.savedSessions.count == 1)
@@ -63,7 +63,7 @@ func writeTranscript(_ id: String, cwd: String, in projectsDir: URL) throws -> U
 @Test func savingWithoutContextUsesFolderName() throws {
     let projects = try makeProjectsDir()
     try writeTranscript(sessionID, cwd: "/Users/me/my-app", in: projects)
-    var document = MenuBoardDocument()
+    var document = ToolsDocument()
     try document.saveSession(sessionID, projectsDir: projects)
     #expect(document.savedSessions[0].context == "my-app")
 }
@@ -71,14 +71,14 @@ func writeTranscript(_ id: String, cwd: String, in projectsDir: URL) throws -> U
 @Test func resavingWithoutContextKeepsTheWrittenContext() throws {
     let projects = try makeProjectsDir()
     try writeTranscript(sessionID, cwd: "/tmp/app", in: projects)
-    var document = MenuBoardDocument()
+    var document = ToolsDocument()
     try document.saveSession(sessionID, context: "Billing work", projectsDir: projects)
     try document.saveSession(sessionID, context: "  ", projectsDir: projects)
     #expect(document.savedSessions[0].context == "Billing work")
 }
 
 @Test func savingUnknownIDFails() throws {
-    var document = MenuBoardDocument()
+    var document = ToolsDocument()
     #expect(throws: SavedSessionError.sessionNotFound(sessionID)) {
         try document.saveSession(sessionID, context: "x", projectsDir: try makeProjectsDir())
     }
@@ -91,7 +91,7 @@ let otherID = "11111111-2222-3333-4444-555555555555"
     let projects = try makeProjectsDir()
     try writeTranscript(sessionID, cwd: "/tmp/a", in: projects)
     try writeTranscript(otherID, cwd: "/tmp/b", in: projects)
-    var document = MenuBoardDocument()
+    var document = ToolsDocument()
     try document.saveSession(sessionID, context: "Older: fix login", projectsDir: projects, now: Date(timeIntervalSince1970: 1))
     try document.saveSession(otherID, context: "Newer: billing\nstripe webhooks", projectsDir: projects, now: Date(timeIntervalSince1970: 2))
     #expect(document.listSessions().map(\.id) == [otherID, sessionID])
@@ -102,7 +102,7 @@ let otherID = "11111111-2222-3333-4444-555555555555"
 @Test func editsContextAndDeletes() throws {
     let projects = try makeProjectsDir()
     try writeTranscript(sessionID, cwd: "/tmp/a", in: projects)
-    var document = MenuBoardDocument()
+    var document = ToolsDocument()
     try document.saveSession(sessionID, context: "Old", projectsDir: projects)
     document.editContext(sessionID, "New")
     #expect(document.listSessions().map(\.context) == ["New"])
@@ -113,7 +113,7 @@ let otherID = "11111111-2222-3333-4444-555555555555"
 @Test func isExpiredOnceTranscriptIsRemoved() throws {
     let projects = try makeProjectsDir()
     let transcript = try writeTranscript(sessionID, cwd: "/tmp/a", in: projects)
-    var document = MenuBoardDocument()
+    var document = ToolsDocument()
     try document.saveSession(sessionID, context: "Keep me", projectsDir: projects)
     let session = document.listSessions()[0]
     #expect(!session.isExpired(projectsDir: projects))

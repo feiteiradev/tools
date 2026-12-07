@@ -44,7 +44,7 @@ struct ContentView: View {
         .foregroundStyle(Theme.text)
         .tint(Theme.accent)
         .preferredColorScheme(.dark)
-        .alert("MenuBoard", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
+        .alert("tools", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
         } message: {
             Text(store.error ?? "")
         }

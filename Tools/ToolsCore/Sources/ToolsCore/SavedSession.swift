@@ -46,7 +46,7 @@ public func locateSession(_ id: String, projectsDir: URL = defaultClaudeProjects
     throw SavedSessionError.sessionNotFound(id)
 }
 
-extension MenuBoardDocument {
+extension ToolsDocument {
     /// Saves a session, or updates the entry already saved under that ID.
     /// A blank Context keeps the one already saved, or else becomes the folder's name.
     public mutating func saveSession(_ id: String, context: String = "", projectsDir: URL = defaultClaudeProjectsDir, now: Date = Date()) throws {

@@ -1,8 +1,8 @@
 import Testing
-import MenuBoardCore
+import ToolsCore
 
 @Test func newCardsLandAtTheBottomOfTheirColumn() {
-    var board = MenuBoardDocument()
+    var board = ToolsDocument()
     board.addCard("First")
     board.addCard("Elsewhere", column: .doing)
     board.addCard("Second")
@@ -10,7 +10,7 @@ import MenuBoardCore
 }
 
 @Test func movedCardGoesToTheBottomOfItsNewColumn() {
-    var board = MenuBoardDocument()
+    var board = ToolsDocument()
     board.addCard("Already doing", column: .doing)
     let card = board.addCard("Start me")
     board.moveCard(card.id, to: .doing)
@@ -19,7 +19,7 @@ import MenuBoardCore
 }
 
 @Test func renamesDescribesAndDeletesACard() {
-    var board = MenuBoardDocument()
+    var board = ToolsDocument()
     let keep = board.addCard("Typo")
     let drop = board.addCard("Mistake")
     board.renameCard(keep.id, "Fixed")
@@ -32,7 +32,7 @@ import MenuBoardCore
 }
 
 @Test func renamingToABlankTitleKeepsTheOldTitle() {
-    var board = MenuBoardDocument()
+    var board = ToolsDocument()
     let card = board.addCard("Keep me")
     board.renameCard(card.id, "   ")
     board.renameCard(card.id, "")
@@ -42,7 +42,7 @@ import MenuBoardCore
 }
 
 @Test func clearDoneEmptiesOnlyTheDoneColumn() {
-    var board = MenuBoardDocument()
+    var board = ToolsDocument()
     board.addCard("Todo")
     board.addCard("Doing", column: .doing)
     board.addCard("Done 1", column: .done)
@@ -52,7 +52,7 @@ import MenuBoardCore
 }
 
 @Test func searchMatchesTitleOrDescriptionIgnoringCase() {
-    var board = MenuBoardDocument()
+    var board = ToolsDocument()
     board.addCard("Fix LOGIN bug")
     let described = board.addCard("Refactor")
     board.setCardDescription(described.id, "touches the login flow")

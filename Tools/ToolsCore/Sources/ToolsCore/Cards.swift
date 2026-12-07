@@ -1,6 +1,6 @@
 import Foundation
 
-extension MenuBoardDocument {
+extension ToolsDocument {
     /// Adds a Card at the bottom of `column`.
     @discardableResult
     public mutating func addCard(_ title: String, column: Column = .todo) -> Card {

@@ -1,5 +1,5 @@
 import AppKit
-import MenuBoardCore
+import ToolsCore
 import SwiftUI
 
 struct SessionsView: View {

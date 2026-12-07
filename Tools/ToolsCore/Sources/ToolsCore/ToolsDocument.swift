@@ -1,10 +1,10 @@
 import Foundation
 
-/// Everything MenuBoard stores: the one JSON document both the app and the MCP server read and write.
-public struct MenuBoardDocument: Codable, Equatable, Sendable {
+/// Everything tools stores: the one JSON document both the app and the MCP server read and write.
+public struct ToolsDocument: Codable, Equatable, Sendable {
     public static let currentSchemaVersion = 1
 
-    public var schemaVersion = MenuBoardDocument.currentSchemaVersion
+    public var schemaVersion = ToolsDocument.currentSchemaVersion
     public var cards: [Card] = []
     public var docs: [Doc] = []
     public var savedSessions: [SavedSession] = []

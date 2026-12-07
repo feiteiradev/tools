@@ -1,13 +1,13 @@
 import Foundation
 import Testing
-import MenuBoardCore
+import ToolsCore
 
 func makeDataFileURL() -> URL {
     FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString)/data.json")
 }
 
 @Test func missingFileLoadsAsEmptyDocument() throws {
-    #expect(try Store(url: makeDataFileURL()).load() == MenuBoardDocument())
+    #expect(try Store(url: makeDataFileURL()).load() == ToolsDocument())
 }
 
 @Test func updateIsSavedToDisk() throws {
