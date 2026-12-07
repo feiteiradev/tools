@@ -10,10 +10,10 @@ struct ToolsApp: App {
 
     /// `-dataFile <path>` on launch points the app at another data file (for trying it out).
     static let dataOverride = UserDefaults.standard.string(forKey: "dataFile")
-    static let dataURL = dataOverride.map { URL(filePath: $0) } ?? Store.defaultURL
 
     init() {
-        let store = DocumentStore(store: Store(url: Self.dataURL))
+        // Only the default data file adopts MenuBoard's old one; an override is used as is.
+        let store = DocumentStore(store: Self.dataOverride.map { Store(url: URL(filePath: $0)) } ?? Store())
         // Launch at login is on by default; skipped for trial runs on another data file.
         if Self.dataOverride == nil, !UserDefaults.standard.bool(forKey: "didSetUpLoginItem") {
             do {
