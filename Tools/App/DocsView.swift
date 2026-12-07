@@ -111,6 +111,7 @@ struct DocEditor: View {
     let onDelete: () -> Void
     @State private var title = ""
     @State private var text = ""
+    @State private var copied = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -118,6 +119,7 @@ struct DocEditor: View {
                 TextField("Untitled", text: $title)
                     .textFieldStyle(.plain)
                     .font(.system(size: 24, weight: .bold))
+                IconButton(systemImage: copied ? "checkmark" : "doc.on.doc", help: copied ? "Copied" : "Copy body", action: copy)
                 IconButton(systemImage: "trash", help: "Delete Doc", danger: true, action: onDelete)
             }
             // A new, empty Doc is ready to type into.
@@ -136,6 +138,21 @@ struct DocEditor: View {
             if !Task.isCancelled { save() }
         }
         .onDisappear(perform: save)
+        .task(id: copied) {
+            guard copied else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            copied = false
+        }
+    }
+
+    /// Puts the body (not the title) on the pasteboard as Markdown and as rich text, in one write.
+    private func copy() {
+        let item = NSPasteboardItem()
+        item.setString(text, forType: .string)
+        if let rtf = MarkdownEditor.richText(text) { item.setData(rtf, forType: .rtf) }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.writeObjects([item])
+        copied = true
     }
 
     private func save() {

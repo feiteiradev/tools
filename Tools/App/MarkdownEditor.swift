@@ -63,6 +63,27 @@ struct MarkdownEditor: NSViewRepresentable {
         let base: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: NSColor(Theme.text), .paragraphStyle: paragraph]
         textView.typingAttributes = base
         storage.beginEditing()
+        apply(base, to: storage)
+        storage.endEditing()
+    }
+
+    /// Rich text for the pasteboard: the same styling, without the app's colors or the Markdown syntax characters.
+    static func richText(_ markdown: String) -> Data? {
+        let text = NSMutableAttributedString(string: markdown)
+        apply([.font: bodyFont], to: text)
+        let syntax = Set(markdownStyles(markdown).filter { $0.kind == .syntax }.map(\.range)).sorted { $0.location > $1.location }
+        var end = Int.max
+        for range in syntax where NSMaxRange(range) <= end {
+            text.deleteCharacters(in: range)
+            end = range.location
+        }
+        let whole = NSRange(location: 0, length: text.length)
+        text.removeAttribute(.backgroundColor, range: whole)
+        text.removeAttribute(.foregroundColor, range: whole)
+        return text.rtf(from: whole, documentAttributes: [:])
+    }
+
+    private static func apply(_ base: [NSAttributedString.Key: Any], to storage: NSMutableAttributedString) {
         storage.setAttributes(base, range: NSRange(location: 0, length: storage.length))
         // Ranges are UTF-16 offsets, the same units as NSTextStorage.
         for style in markdownStyles(storage.string) {
@@ -84,6 +105,5 @@ struct MarkdownEditor: NSViewRepresentable {
                 storage.addAttribute(.foregroundColor, value: NSColor(Theme.secondaryText), range: range)
             }
         }
-        storage.endEditing()
     }
 }
