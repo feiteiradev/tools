@@ -34,9 +34,8 @@ struct ToolsApp: App {
         }
         .windowStyle(.hiddenTitleBar)
         MenuBarExtra("tools", systemImage: "rectangle.3.group") {
-            ContentView(popover: true)
+            QuickPanel()
                 .environment(store)
-                .frame(width: 700, height: 500)
         }
         .menuBarExtraStyle(.window)
     }
@@ -45,4 +44,17 @@ struct ToolsApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Closing the window keeps the app running in the menu bar.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    /// A login launch keeps the Window closed. The launch Apple event carries `keyAELaunchedAsLogInItem`
+    /// when the system starts the app as a login item; it is only current here, while that event is handled.
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        guard event?.eventID == kAEOpenApplication,
+              event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+        else { return }
+        // Async: SwiftUI creates the Window after this returns. Only the Window can become main, not the Quick Panel.
+        DispatchQueue.main.async {
+            NSApp.windows.filter(\.canBecomeMain).forEach { $0.close() }
+        }
+    }
 }

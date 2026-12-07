@@ -6,7 +6,6 @@ import SwiftUI
 struct DocsView: View {
     @Environment(DocumentStore.self) private var store
     @State private var query = ""
-    @State private var selection: UUID?
 
     var body: some View {
         HStack(spacing: 0) {
@@ -22,7 +21,7 @@ struct DocsView: View {
                     ScrollView {
                         LazyVStack(spacing: 2) {
                             ForEach(docs) { doc in
-                                DocListRow(doc: doc, selected: selection == doc.id) { selection = doc.id }
+                                DocListRow(doc: doc, selected: store.selectedDoc == doc.id) { store.selectedDoc = doc.id }
                                     .contextMenu {
                                         Button("Delete", role: .destructive) { delete(doc.id) }
                                     }
@@ -36,7 +35,7 @@ struct DocsView: View {
             .frame(maxHeight: .infinity, alignment: .top)
             .background(Theme.surface.opacity(0.45))
             .overlay(alignment: .trailing) { Theme.border.frame(width: 1) }
-            if let id = selection, let doc = store.document.doc(id) {
+            if let id = store.selectedDoc, let doc = store.document.doc(id) {
                 DocEditor(doc: doc, onDelete: { delete(id) }).id(id)
             } else {
                 EmptyState(title: "Select a Doc", systemImage: "doc.text")
@@ -48,11 +47,11 @@ struct DocsView: View {
         var id: UUID?
         store.update { id = $0.createDoc(title: "Untitled", body: "") }
         query = ""
-        selection = id
+        store.selectedDoc = id
     }
 
     private func delete(_ id: UUID) {
-        if selection == id { selection = nil }
+        if store.selectedDoc == id { store.selectedDoc = nil }
         store.update { $0.deleteDoc(id) }
     }
 }

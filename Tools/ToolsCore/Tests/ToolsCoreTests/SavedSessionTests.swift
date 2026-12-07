@@ -133,3 +133,21 @@ let otherID = "11111111-2222-3333-4444-555555555555"
         try locateSession(sessionID, projectsDir: projects)
     }
 }
+
+@Test func recentSessionsAreAtMostFiveNewestFirst() {
+    var document = ToolsDocument()
+    for minute in [3, 0, 6, 1, 5, 2, 4] {
+        document.savedSessions.append(SavedSession(id: "s\(minute)", folder: "/tmp", context: "", savedAt: Date(timeIntervalSince1970: Double(minute) * 60)))
+    }
+    #expect(document.recentSessions().map(\.id) == ["s6", "s5", "s4", "s3", "s2"])
+}
+
+@Test func recentSessionsHandlesFewerThanFive() {
+    var document = ToolsDocument()
+    #expect(document.recentSessions().isEmpty)
+    document.savedSessions = [
+        SavedSession(id: "old", folder: "/tmp", context: "", savedAt: Date(timeIntervalSince1970: 0)),
+        SavedSession(id: "new", folder: "/tmp", context: "", savedAt: Date(timeIntervalSince1970: 60)),
+    ]
+    #expect(document.recentSessions().map(\.id) == ["new", "old"])
+}

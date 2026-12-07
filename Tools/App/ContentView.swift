@@ -13,33 +13,33 @@ enum SidebarSection: String, CaseIterable, Identifiable {
     }
 }
 
-/// The selected section, picked from tabs in a top bar. The window and the popover share this layout.
+/// The Window: the selected section, picked from tabs in a top bar (⌘1/2/3).
+/// The tab is kept in user defaults so the Window reopens on it, and the Quick Panel can switch it.
 struct ContentView: View {
     @Environment(DocumentStore.self) private var store
-    /// In the window the bar leaves room for the traffic lights, since the title bar is hidden.
-    var popover = false
-    @State private var section: SidebarSection = .board
+    @AppStorage("section") private var section: SidebarSection = .board
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 4) {
-                ForEach(SidebarSection.allCases) { item in
+                ForEach(Array(SidebarSection.allCases.enumerated()), id: \.element) { index, item in
                     SectionTab(section: item, selected: section == item) { section = item }
+                        .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
                 }
                 Spacer()
                 LaunchAtLoginToggle()
             }
-            .padding(.leading, popover ? 12 : 80)
+            // The bar sits in the hidden title bar row, right of and centered on the traffic lights.
+            .padding(.leading, 80)
             .padding(.trailing, 12)
-            // In the window the bar sits in the title bar row, centered on the traffic lights.
-            .frame(height: popover ? 48 : 32)
-            .padding(.vertical, popover ? 0 : 6)
+            .frame(height: 32)
+            .padding(.vertical, 6)
             .background(Theme.background)
             .overlay(alignment: .bottom) { Theme.border.frame(height: 1) }
             detail
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .ignoresSafeArea(.container, edges: popover ? [] : .top)
+        .ignoresSafeArea(.container, edges: .top)
         .background(Theme.background)
         .foregroundStyle(Theme.text)
         .tint(Theme.accent)

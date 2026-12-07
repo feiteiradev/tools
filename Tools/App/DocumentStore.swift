@@ -10,6 +10,8 @@ final class DocumentStore {
     private(set) var document = ToolsDocument()
     /// The last load or save failure, shown to the user.
     var error: String?
+    /// The Doc open in the Docs tab; the Quick Panel sets it to open a Doc in the Window.
+    var selectedDoc: UUID?
 
     let store: Store
     @ObservationIgnored private var watcher: DispatchSourceFileSystemObject?
