@@ -1,8 +1,24 @@
 # Tools
 
-A personal macOS menu bar app for tracking current work: a board, a notes page, and the Claude Code sessions worth coming back to.
+A personal macOS app for tracking current work: a board, a notes page, and the Claude Code sessions worth coming back to. It lives in a normal window, with a small panel in the menu bar for quick actions.
 
 ## Language
+
+**Window**:
+The full app: Board, Docs and Saved Sessions in one resizable window that sits beside other apps.
+_Avoid_: Main view, app view
+
+**Quick Panel**:
+The small panel opened from the menu bar icon, for quick actions without opening the Window.
+_Avoid_: Popover, menu, MenuBoard
+
+**Version**:
+The release number of the app, in the form major.minor.patch.
+_Avoid_: Build, release (alone)
+
+**Update**:
+Replacing the installed app with the newest Version.
+_Avoid_: Upgrade, sync
 
 **Board**:
 The single kanban board of current work, with three fixed columns: To do, Doing, Done.
