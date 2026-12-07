@@ -38,7 +38,7 @@ struct SettingsView: View {
                 Button("Check now") { Task { await updater.check() } }
                     .buttonStyle(.glass)
                 Button("Update") { Task { await updater.update() } }
-                    .buttonStyle(.glassProminent).tint(Theme.accent)
+                    .buttonStyle(.glassProminent).tint(Theme.accent).foregroundStyle(Theme.onAccent)
                     .disabled(!updater.updateAvailable || updater.isBusy)
             }
             .controlSize(.large)

@@ -24,7 +24,7 @@ struct BoardView: View {
             HStack(spacing: 8) {
                 ThemedField(placeholder: "New card…", text: $newTitle, icon: "plus", onSubmit: add)
                 Button("Add", action: add)
-                    .buttonStyle(.glassProminent).tint(Theme.accent)
+                    .buttonStyle(.glassProminent).tint(Theme.accent).foregroundStyle(Theme.onAccent)
                     .disabled(newTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 ThemedField(placeholder: "Search", text: $query, icon: "magnifyingglass")
                     .frame(maxWidth: 220)
@@ -219,7 +219,7 @@ struct CardEditor: View {
                         if descriptionChanged { $0.setCardDescription(card.id, description) }
                     }) { dismiss() }
                 }
-                .buttonStyle(.glassProminent).tint(Theme.accent)
+                .buttonStyle(.glassProminent).tint(Theme.accent).foregroundStyle(Theme.onAccent)
                 .keyboardShortcut(.defaultAction)
             }
             .controlSize(.large)

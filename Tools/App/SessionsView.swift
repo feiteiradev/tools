@@ -16,7 +16,7 @@ struct SessionsView: View {
                 HStack(spacing: 8) {
                     ThemedField(placeholder: "Paste claude --resume <id> or a session ID", text: $pasted, icon: "terminal", monospaced: true)
                     Button("Save Session", action: save)
-                        .buttonStyle(.glassProminent).tint(Theme.accent)
+                        .buttonStyle(.glassProminent).tint(Theme.accent).foregroundStyle(Theme.onAccent)
                         .controlSize(.large)
                         .disabled(pasted.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .keyboardShortcut(.defaultAction)
@@ -108,7 +108,7 @@ struct SessionRow: View {
             HStack(spacing: 8) {
                 if draft != session.context {
                     Button("Save Context") { store.update { $0.editContext(session.id, draft) } }
-                        .buttonStyle(.glassProminent).tint(Theme.accent)
+                        .buttonStyle(.glassProminent).tint(Theme.accent).foregroundStyle(Theme.onAccent)
                     Button("Revert") { draft = session.context }
                         .buttonStyle(.glass)
                 }
