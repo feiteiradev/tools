@@ -17,7 +17,7 @@ It is also a tiny Notion and Jira for one person: a three-column board and a lis
 | **Docs** | A flat list of Markdown pages, styled as you type in one view. Saves as you type. |
 | **MCP server** | Claude Code can do everything the app does, including saving the session you're in. |
 
-Every section has search. The menu bar popover shows the same views as the window, and both are fully editable.
+Every section has search. The full app lives in the Window; the Quick Panel in the menu bar has the quick actions: add a Card, finish a Doing Card, find a Doc, copy a recent Resume Command.
 
 <p align="center">
   <img src="docs/images/window-sessions.png" width="48%" alt="Saved Sessions with one Expired">

@@ -99,9 +99,7 @@ struct MarkdownEditor: NSViewRepresentable {
                 }
             case .inlineCode, .codeBlock:
                 storage.addAttributes([.font: codeFont, .backgroundColor: NSColor(Theme.surfaceRaised)], range: range)
-            case .listMarker:
-                storage.addAttribute(.foregroundColor, value: NSColor(Theme.accent), range: range)
-            case .syntax:
+            case .listMarker, .syntax:
                 storage.addAttribute(.foregroundColor, value: NSColor(Theme.secondaryText), range: range)
             }
         }

@@ -31,6 +31,7 @@ for _ in {1..50}; do
   [[ $(osascript -e 'application id "dev.feiteira.tools" is running' 2>/dev/null) == true ]] || break
   sleep 0.2
 done
+[[ $(osascript -e 'application id "dev.feiteira.tools" is running' 2>/dev/null) != true ]] || { echo "tools is still running; quit it and run this again."; exit 1; }
 rm -rf "$APP_DIR/tools.app"
 cp -R "$PRODUCTS/tools.app" "$APP_DIR/"
 

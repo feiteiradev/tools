@@ -9,6 +9,7 @@ public struct MarkdownStyle: Hashable, Sendable {
         case italic
         case inlineCode
         case codeBlock
+        /// Dimmed like `syntax`, but kept apart from it so a copied Doc keeps its list markers.
         case listMarker
         /// Markdown syntax characters (`#`, `**`, backticks, fences) that stay visible but dimmed.
         case syntax

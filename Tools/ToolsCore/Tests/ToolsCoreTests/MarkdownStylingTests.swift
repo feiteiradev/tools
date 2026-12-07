@@ -59,7 +59,8 @@ private func range(_ location: Int, _ length: Int) -> NSRange { NSRange(location
     ])
 }
 
-@Test func listMarkersAreStyled() {
+@Test func listMarkersAreStyledButAreNotSyntax() {
+    // The editor dims them like syntax; they aren't `.syntax`, so copying a Doc keeps them.
     #expect(styled("- one\n  * two\n3. three") == [
         MarkdownStyle(.listMarker, range(0, 1)),
         MarkdownStyle(.listMarker, range(8, 1)),
