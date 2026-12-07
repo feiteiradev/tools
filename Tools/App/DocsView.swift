@@ -1,4 +1,3 @@
-import MarkdownUI
 import ToolsCore
 import SwiftUI
 
@@ -104,7 +103,7 @@ struct EmptyState: View {
     }
 }
 
-/// One Doc: its title, and its body either as raw Markdown to edit or formatted to read.
+/// One Doc: its title, and its body as Markdown styled while you type.
 /// Edits live in local drafts and are saved after a short pause in typing, not on every keystroke.
 struct DocEditor: View {
     @Environment(DocumentStore.self) private var store
@@ -112,7 +111,6 @@ struct DocEditor: View {
     let onDelete: () -> Void
     @State private var title = ""
     @State private var text = ""
-    @State private var reading = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -120,30 +118,15 @@ struct DocEditor: View {
                 TextField("Untitled", text: $title)
                     .textFieldStyle(.plain)
                     .font(.system(size: 24, weight: .bold))
-                ModeSwitch(reading: $reading)
                 IconButton(systemImage: "trash", help: "Delete Doc", danger: true, action: onDelete)
             }
-            if reading {
-                ScrollView {
-                    Markdown(text)
-                        .markdownTheme(.docs)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: 680, alignment: .leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            } else {
-                TextEditor(text: $text)
-                    .font(.system(size: 13, design: .monospaced))
-                    .scrollContentBackground(.hidden)
-                    .padding(10)
-                    .surface(Theme.surface, radius: 10)
-            }
+            // A new, empty Doc is ready to type into.
+            MarkdownEditor(text: $text, focused: doc.body.isEmpty)
         }
         .padding(20)
         .onAppear {
             title = doc.title
             text = doc.body
-            if doc.body.isEmpty { reading = false }
         }
         // Take outside changes (e.g. from the MCP server) unless the user has unsaved edits there.
         .onChange(of: doc.title) { old, new in if title == old { title = new } }
@@ -163,60 +146,5 @@ struct DocEditor: View {
         guard newTitle != nil || newBody != nil else { return }
         let id = doc.id
         store.update { $0.updateDoc(id, title: newTitle, body: newBody) }
-    }
-}
-
-/// Read / Edit pill switch.
-struct ModeSwitch: View {
-    @Binding var reading: Bool
-
-    var body: some View {
-        HStack(spacing: 2) {
-            segment("Read", icon: "eye", value: true)
-            segment("Edit", icon: "pencil", value: false)
-        }
-        .padding(2)
-        .surface(Theme.surface, radius: 9)
-    }
-
-    private func segment(_ title: String, icon: String, value: Bool) -> some View {
-        Button { reading = value } label: {
-            Label(title, systemImage: icon)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(reading == value ? Theme.text : Theme.secondaryText)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(reading == value ? Theme.surfaceRaised : .clear, in: RoundedRectangle(cornerRadius: 7))
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-extension MarkdownUI.Theme {
-    /// MarkdownUI's GitHub theme on the app's colors, so code blocks get a visible surface in dark mode.
-    @MainActor static var docs: MarkdownUI.Theme { MarkdownUI.Theme.gitHub
-        .text {
-            ForegroundColor(Theme.text)
-            BackgroundColor(nil)
-            FontSize(14)
-        }
-        .link { ForegroundColor(Theme.accent) }
-        .code {
-            FontFamilyVariant(.monospaced)
-            FontSize(.em(0.88))
-            BackgroundColor(Theme.surfaceRaised)
-        }
-        .codeBlock { configuration in
-            ScrollView(.horizontal) {
-                configuration.label
-                    .markdownTextStyle {
-                        FontFamilyVariant(.monospaced)
-                        FontSize(.em(0.88))
-                    }
-                    .padding(14)
-            }
-            .surface(Theme.surface, radius: 8)
-            .markdownMargin(top: 0, bottom: 16)
-        }
     }
 }

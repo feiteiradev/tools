@@ -14,7 +14,7 @@ It is also a tiny Notion and Jira for one person: a three-column board and a lis
 |---|---|
 | **Saved Sessions** | Paste `claude --resume <id>` (or just the ID). The project folder is found for you. Add some Context, then **Copy** gives you `cd <folder> && claude --resume <id>`, ready for any terminal. |
 | **Board** | To do / Doing / Done. Drag cards between columns, double-click to rename, open one for a Markdown description, **Clear Done** when you're finished. |
-| **Docs** | A flat list of Markdown pages. Write in Edit, read nicely formatted in Read. Saves as you type. |
+| **Docs** | A flat list of Markdown pages, styled as you type in one view. Saves as you type. |
 | **MCP server** | Claude Code can do everything the app does, including saving the session you're in. |
 
 Every section has search. The menu bar popover shows the same views as the window, and both are fully editable.
