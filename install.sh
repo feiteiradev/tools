@@ -11,11 +11,12 @@ BIN_DIR="$HOME/.local/bin"
 command -v xcodegen >/dev/null || { echo "Needs XcodeGen: brew install xcodegen"; exit 1; }
 
 echo "→ Building"
+COMMIT=$(git -C "$ROOT" rev-parse --short HEAD)
 cd "$ROOT/Tools"
 xcodegen -q
 for scheme in tools tools-mcp; do
   xcodebuild -scheme "$scheme" -configuration Release -destination 'platform=macOS,arch=arm64' \
-    -derivedDataPath "$BUILD" build -quiet
+    -derivedDataPath "$BUILD" GIT_COMMIT="$COMMIT" build -quiet
 done
 PRODUCTS="$BUILD/Build/Products/Release"
 
@@ -24,7 +25,12 @@ osascript -e 'quit app id "dev.feiteira.MenuBoard"' 2>/dev/null || true
 rm -rf "$APP_DIR/MenuBoard.app" "$BIN_DIR/menuboard-mcp"
 
 echo "→ Installing tools.app to $APP_DIR"
+# Quit the running app and wait (up to 10s) for it to exit before replacing it.
 osascript -e 'quit app id "dev.feiteira.tools"' 2>/dev/null || true
+for _ in {1..50}; do
+  [[ $(osascript -e 'application id "dev.feiteira.tools" is running' 2>/dev/null) == true ]] || break
+  sleep 0.2
+done
 rm -rf "$APP_DIR/tools.app"
 cp -R "$PRODUCTS/tools.app" "$APP_DIR/"
 
@@ -40,6 +46,9 @@ if command -v claude >/dev/null; then
 else
   echo "! claude not found; register later with: claude mcp add --scope user tools -- $BIN_DIR/tools-mcp"
 fi
+
+# The app's Update fast-forwards this checkout and reruns this script.
+defaults write dev.feiteira.tools checkoutPath "$ROOT"
 
 open "$APP_DIR/tools.app"
 echo "✓ Installed. tools is in the menu bar; restart Claude Code sessions to pick up the MCP server."

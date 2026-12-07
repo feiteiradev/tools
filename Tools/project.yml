@@ -22,10 +22,18 @@ targets:
     dependencies:
       - package: ToolsCore
       - package: MarkdownUI
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        GitCommit: $(GIT_COMMIT)
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: dev.feiteira.tools
+        MARKETING_VERSION: 1.0.0
+        # install.sh passes the short commit; a plain Xcode build shows "dev".
+        GIT_COMMIT: dev
   tools-mcp:
     type: tool
     platform: macOS
