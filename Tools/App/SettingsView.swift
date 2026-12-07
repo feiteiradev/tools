@@ -29,20 +29,24 @@ struct SettingsView: View {
                     Text(error).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.danger)
                         .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxHeight: 200).padding(8).surface()
+                .frame(maxHeight: 200).padding(10)
+                .background(Theme.field, in: .rect(cornerRadius: 16))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.fieldEdge))
             }
             HStack {
                 Spacer()
                 Button("Check now") { Task { await updater.check() } }
-                    .buttonStyle(GhostButtonStyle())
+                    .buttonStyle(.glass)
                 Button("Update") { Task { await updater.update() } }
-                    .buttonStyle(AccentButtonStyle())
+                    .buttonStyle(.glassProminent).tint(Theme.accent)
                     .disabled(!updater.updateAvailable || updater.isBusy)
             }
+            .controlSize(.large)
             .disabled(updater.checkoutPath == nil)
         }
         .padding(20)
         .frame(width: 460)
-        .background(Theme.background)
+        .containerBackground(.thinMaterial, for: .window)
+        .buttonBorderShape(.capsule)
     }
 }

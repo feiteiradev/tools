@@ -7,7 +7,7 @@ struct DocsView: View {
     @State private var query = ""
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 18) {
             VStack(spacing: 10) {
                 HStack(spacing: 6) {
                     ThemedField(placeholder: "Search Docs", text: $query, icon: "magnifyingglass")
@@ -30,16 +30,21 @@ struct DocsView: View {
                 }
             }
             .padding(12)
-            .frame(width: 220)
+            .frame(width: 240)
             .frame(maxHeight: .infinity, alignment: .top)
-            .background(Theme.surface.opacity(0.45))
-            .overlay(alignment: .trailing) { Theme.border.frame(width: 1) }
-            if let id = store.selectedDoc, let doc = store.document.doc(id) {
-                DocEditor(doc: doc, onDelete: { delete(id) }).id(id)
-            } else {
-                EmptyState(title: "Select a Doc", systemImage: "doc.text")
+            .lane()
+            Group {
+                if let id = store.selectedDoc, let doc = store.document.doc(id) {
+                    DocEditor(doc: doc, onDelete: { delete(id) }).id(id)
+                } else {
+                    EmptyState(title: "Select a Doc", systemImage: "doc.text")
+                }
             }
+            .lane()
         }
+        .padding(.horizontal, 22)
+        .padding(.top, 6)
+        .padding(.bottom, 22)
     }
 
     private func create() {
@@ -73,32 +78,14 @@ struct DocListRow: View {
                     .foregroundStyle(Theme.secondaryText)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(selected ? Theme.accent.opacity(0.18) : hovering ? Theme.surfaceRaised : .clear, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(selected ? Theme.accent.opacity(0.45) : .clear))
+            .background(selected ? Theme.tint : hovering ? Theme.highlight : .clear, in: .rect(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(selected ? Theme.accent.opacity(0.35) : .clear))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-    }
-}
-
-/// Centered icon and title for an empty list or nothing selected.
-struct EmptyState: View {
-    let title: String
-    let systemImage: String
-
-    var body: some View {
-        VStack(spacing: 10) {
-            Image(systemName: systemImage)
-                .font(.system(size: 22, weight: .light))
-                .foregroundStyle(Theme.secondaryText)
-                .frame(width: 48, height: 48)
-                .surface(radius: 12)
-            Text(title).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.secondaryText)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -124,7 +111,8 @@ struct DocEditor: View {
             // A new, empty Doc is ready to type into.
             MarkdownEditor(text: $text, focused: doc.body.isEmpty)
         }
-        .padding(20)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 20)
         .onAppear {
             title = doc.title
             text = doc.body

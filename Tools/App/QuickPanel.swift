@@ -15,18 +15,21 @@ struct QuickPanel: View {
     var body: some View {
         let doing = store.document.listCards().filter { $0.column == .doing }
         let sessions = store.document.recentSessions()
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             ThemedField(placeholder: "New card…", text: $newTitle, icon: "plus", onSubmit: addCard)
 
             if !doing.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("DOING").sectionLabel()
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Doing").sectionLabel().padding(.horizontal, 10).padding(.bottom, 4)
                     ForEach(doing) { card in
                         PanelRow(title: card.title, systemImage: "circle", help: "Move to Done") {
                             store.update { $0.moveCard(card.id, to: .done) }
                         }
                     }
                 }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 8)
+                .glassTile(radius: 20)
             }
 
             VStack(alignment: .leading, spacing: 6) {
@@ -48,33 +51,34 @@ struct QuickPanel: View {
             }
 
             if !sessions.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("RECENT SESSIONS").sectionLabel()
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Recent sessions").sectionLabel().padding(.horizontal, 10).padding(.bottom, 4)
                     ForEach(sessions) { RecentSessionRow(session: $0) }
                 }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 8)
+                .glassTile(radius: 20)
             }
 
-            Theme.border.frame(height: 1)
-            HStack {
-                Button("Open tools", action: openMainWindow).buttonStyle(GhostButtonStyle())
+            HStack(spacing: 6) {
+                Button("Open tools", action: openMainWindow)
                 if updater.newerVersionExists {
                     // The Update itself runs from Settings, where its status and any error output show.
                     Button("Update available") {
                         NSApp.activate()
                         openSettings()
                     }
-                    .buttonStyle(GhostButtonStyle())
+                    .foregroundStyle(Theme.accentText)
                 }
                 Spacer()
-                Button("Quit") { NSApp.terminate(nil) }.buttonStyle(GhostButtonStyle())
+                Button("Quit") { NSApp.terminate(nil) }
             }
+            .buttonStyle(.glass)
         }
-        .padding(14)
-        .frame(width: 340)
-        .background(Theme.background)
+        .padding(12)
+        .frame(width: 360)
         .foregroundStyle(Theme.text)
-        .tint(Theme.accent)
-        .preferredColorScheme(.dark)
+        .buttonBorderShape(.capsule)
     }
 
     private func addCard() {
@@ -99,14 +103,16 @@ private struct PanelRow: View {
 
     var body: some View {
         Button(action: action) {
-            Label(title, systemImage: systemImage)
-                .font(.system(size: 13))
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 5)
-                .background(hovering ? Theme.surfaceRaised : .clear, in: RoundedRectangle(cornerRadius: 6))
-                .contentShape(Rectangle())
+            HStack(spacing: 10) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.accent)
+                Text(title).font(.system(size: 13, weight: .medium)).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+            .padding(.horizontal, 10)
+            .background(hovering ? Theme.tint : .clear, in: .rect(cornerRadius: 14))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
@@ -119,9 +125,9 @@ private struct RecentSessionRow: View {
     @State private var copied = false
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 10) {
             Text(session.title.isEmpty ? "Untitled" : session.title)
-                .font(.system(size: 13))
+                .font(.system(size: 13, weight: .medium))
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             IconButton(systemImage: copied ? "checkmark" : "doc.on.doc", help: "Copy Resume Command") {
@@ -135,6 +141,8 @@ private struct RecentSessionRow: View {
                 copied = false
             }
         }
-        .padding(.leading, 8)
+        .padding(.leading, 10)
+        .padding(.trailing, 2)
+        .frame(minHeight: 32)
     }
 }

@@ -20,25 +20,29 @@ struct BoardView: View {
 
     var body: some View {
         let cards = store.document.listCards(query: query)
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 8) {
                 ThemedField(placeholder: "New card…", text: $newTitle, icon: "plus", onSubmit: add)
                 Button("Add", action: add)
-                    .buttonStyle(AccentButtonStyle())
+                    .buttonStyle(.glassProminent).tint(Theme.accent)
                     .disabled(newTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 ThemedField(placeholder: "Search", text: $query, icon: "magnifyingglass")
-                    .frame(maxWidth: 200)
+                    .frame(maxWidth: 220)
                 Button("Clear Done") { store.update { $0.clearDone() } }
-                    .buttonStyle(GhostButtonStyle(danger: true))
+                    .buttonStyle(.glass)
+                    .foregroundStyle(Theme.danger)
                     .disabled(!store.document.cards.contains { $0.column == .done })
             }
-            HStack(alignment: .top, spacing: 12) {
+            .controlSize(.large)
+            HStack(alignment: .top, spacing: 18) {
                 ForEach(Column.allCases, id: \.self) { column in
                     ColumnView(column: column, cards: cards.filter { $0.column == column }, editing: $editing)
                 }
             }
         }
-        .padding(16)
+        .padding(.horizontal, 22)
+        .padding(.top, 6)
+        .padding(.bottom, 22)
         .sheet(item: $editing) { CardEditor(card: $0) }
     }
 
@@ -58,28 +62,29 @@ struct ColumnView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 7) {
-                Circle().fill(column.color).frame(width: 7, height: 7)
-                Text(column.title.uppercased()).sectionLabel()
+            HStack(spacing: 8) {
+                Text(column.title).font(.system(size: 16, weight: .bold))
+                // Doing is the column that matters at a glance, so its count is the teal one.
                 Text("\(cards.count)")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundStyle(Theme.secondaryText)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 1)
-                    .background(Theme.surfaceRaised, in: Capsule())
+                    .font(.system(size: 12, weight: column == .doing ? .bold : .semibold))
+                    .foregroundStyle(column == .doing ? Theme.onAccent : Theme.text)
+                    .frame(minWidth: 22, minHeight: 22)
+                    .padding(.horizontal, cards.count > 9 ? 4 : 0)
+                    .background(column == .doing ? Theme.accent : Theme.highlight, in: Capsule())
             }
             .padding(.horizontal, 4)
+            .padding(.top, 2)
             ScrollView {
-                LazyVStack(spacing: 8) {
+                LazyVStack(spacing: 10) {
                     ForEach(cards) { CardRow(card: $0, editing: $editing) }
                 }
+                .padding(.vertical, 2)
                 .frame(maxWidth: .infinity, alignment: .top)
             }
         }
-        .padding(10)
+        .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Theme.surface.opacity(targeted ? 1 : 0.45), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(targeted ? Theme.accent.opacity(0.6) : Theme.border))
+        .lane(highlighted: targeted)
         .animation(.easeOut(duration: 0.12), value: targeted)
         // Drag payload is the Card's id as text.
         .dropDestination(for: String.self) { ids, _ in
@@ -99,21 +104,25 @@ struct CardRow: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
+        let done = card.column == .done
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: card.column.symbol)
+                .font(.system(size: 17))
+                .foregroundStyle(card.column.color)
+                .accessibilityHidden(true)
             if renaming {
                 TextField("Title", text: $draft)
                     .textFieldStyle(.plain)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.system(size: 14, weight: .medium))
                     .focused($focused)
                     .onSubmit(commit)
                     .onExitCommand { renaming = false }
                     .onChange(of: focused) { _, now in if !now { commit() } }
             } else {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(card.title)
-                        .font(.system(size: 13, weight: .medium))
-                        .strikethrough(card.column == .done, color: Theme.secondaryText)
-                        .foregroundStyle(card.column == .done ? Theme.secondaryText : Theme.text)
+                        .font(.system(size: 14, weight: done ? .regular : card.column == .doing ? .semibold : .medium))
+                        .foregroundStyle(done ? Theme.secondaryText : Theme.text)
                     if let description = card.description {
                         Text(description)
                             .font(.system(size: 12))
@@ -132,15 +141,16 @@ struct CardRow: View {
                     .opacity(hovering ? 1 : 0)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .overlay(alignment: .leading) {
-            if card.column == .doing {
-                RoundedRectangle(cornerRadius: 2).fill(Column.doing.color).frame(width: 3).padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .padding(.vertical, done ? 13 : 14)
+        .background {
+            // Done tiles are quieter than glass; Doing glass is tinted teal.
+            if done {
+                Color.clear.quietTile()
+            } else {
+                Color.clear.glassTile(tint: card.column == .doing ? Theme.tint : nil, interactive: true)
             }
         }
-        .surface(hovering ? Theme.surfaceRaised : Theme.surface)
-        .shadow(color: .black.opacity(0.25), radius: hovering ? 8 : 2, y: hovering ? 4 : 1)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
         .draggable(card.id.uuidString) { Text(card.title).padding(6) }
@@ -175,28 +185,30 @@ struct CardEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 7) {
-                Circle().fill(card.column.color).frame(width: 7, height: 7)
-                Text(card.column.title.uppercased()).sectionLabel()
+                Image(systemName: card.column.symbol).foregroundStyle(card.column.color)
+                Text(card.column.title).sectionLabel()
             }
             TextField("Title", text: $title)
                 .textFieldStyle(.plain)
                 .font(.system(size: 20, weight: .semibold))
-            Text("DESCRIPTION · MARKDOWN").sectionLabel()
+            Text("Description · Markdown").sectionLabel()
             TextEditor(text: $description)
                 .font(.system(size: 13, design: .monospaced))
                 .scrollContentBackground(.hidden)
-                .padding(8)
+                .padding(10)
                 .frame(minHeight: 200)
-                .surface(Theme.surfaceRaised, radius: 8)
+                .background(Theme.field, in: .rect(cornerRadius: 16))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.fieldEdge))
             HStack(spacing: 8) {
                 Button("Delete") {
                     store.update { $0.deleteCard(card.id) }
                     dismiss()
                 }
-                .buttonStyle(GhostButtonStyle(danger: true))
+                .buttonStyle(.glass)
+                .foregroundStyle(Theme.danger)
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }
-                    .buttonStyle(GhostButtonStyle())
+                    .buttonStyle(.glass)
                     .keyboardShortcut(.cancelAction)
                 Button("Save") {
                     // `card` is the value when editing began; write only what the user changed so concurrent MCP edits to other fields survive.
@@ -207,15 +219,15 @@ struct CardEditor: View {
                         if descriptionChanged { $0.setCardDescription(card.id, description) }
                     }) { dismiss() }
                 }
-                .buttonStyle(AccentButtonStyle())
+                .buttonStyle(.glassProminent).tint(Theme.accent)
                 .keyboardShortcut(.defaultAction)
             }
+            .controlSize(.large)
         }
         .padding(20)
         .frame(width: 480, height: 400)
-        .background(Theme.surface)
         .foregroundStyle(Theme.text)
-        .preferredColorScheme(.dark)
+        .buttonBorderShape(.capsule)
         .onAppear {
             title = card.title
             description = card.description ?? ""

@@ -10,13 +10,14 @@ struct SessionsView: View {
     @State private var query = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 10) {
-                Text("SAVE A SESSION").sectionLabel()
+                Text("Save a session").sectionLabel()
                 HStack(spacing: 8) {
                     ThemedField(placeholder: "Paste claude --resume <id> or a session ID", text: $pasted, icon: "terminal", monospaced: true)
                     Button("Save Session", action: save)
-                        .buttonStyle(AccentButtonStyle())
+                        .buttonStyle(.glassProminent).tint(Theme.accent)
+                        .controlSize(.large)
                         .disabled(pasted.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .keyboardShortcut(.defaultAction)
                 }
@@ -28,21 +29,24 @@ struct SessionsView: View {
                         .foregroundStyle(Theme.danger)
                 }
             }
-            .padding(14)
-            .surface()
+            .padding(16)
+            .glassTile(radius: 24)
             ThemedField(placeholder: "Search Context", text: $query, icon: "magnifyingglass")
             let sessions = store.document.listSessions(query: query)
             if sessions.isEmpty {
                 EmptyState(title: query.isEmpty ? "No Saved Sessions yet" : "No matches", systemImage: "terminal")
             } else {
                 ScrollView {
-                    LazyVStack(spacing: 8) {
+                    LazyVStack(spacing: 10) {
                         ForEach(sessions) { SessionRow(session: $0) }
                     }
+                    .padding(.vertical, 2)
                 }
             }
         }
-        .padding(16)
+        .padding(.horizontal, 22)
+        .padding(.top, 6)
+        .padding(.bottom, 22)
     }
 
     private func save() {
@@ -74,18 +78,17 @@ struct SessionRow: View {
         let expired = session.isExpired()
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Circle().fill(expired ? Theme.secondaryText : Column.done.color).frame(width: 7, height: 7)
                 Text(session.title.isEmpty ? "Untitled" : session.title)
                     .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(expired ? Theme.secondaryText : Theme.text)
                     .lineLimit(1)
                 if expired {
-                    Text("EXPIRED")
-                        .font(.system(size: 10, weight: .bold))
-                        .tracking(0.6)
+                    Text("Expired")
+                        .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(Theme.danger)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Theme.danger.opacity(0.12), in: Capsule())
+                        .padding(.horizontal, 10)
+                        .frame(height: 22)
+                        .overlay(Capsule().strokeBorder(Theme.danger))
                 }
                 Spacer()
                 Text(session.savedAt, format: .relative(presentation: .named))
@@ -105,9 +108,9 @@ struct SessionRow: View {
             HStack(spacing: 8) {
                 if draft != session.context {
                     Button("Save Context") { store.update { $0.editContext(session.id, draft) } }
-                        .buttonStyle(AccentButtonStyle())
+                        .buttonStyle(.glassProminent).tint(Theme.accent)
                     Button("Revert") { draft = session.context }
-                        .buttonStyle(GhostButtonStyle())
+                        .buttonStyle(.glass)
                 }
                 Spacer()
                 Button {
@@ -117,7 +120,7 @@ struct SessionRow: View {
                 } label: {
                     Label(copied ? "Copied" : "Copy Resume Command", systemImage: copied ? "checkmark" : "doc.on.doc")
                 }
-                .buttonStyle(GhostButtonStyle())
+                .buttonStyle(.glass)
                 .disabled(expired)
                 .help(expired ? "Claude Code no longer has this session's transcript." : session.resumeCommand)
                 .task(id: copied) {
@@ -130,8 +133,11 @@ struct SessionRow: View {
                 }
             }
         }
-        .padding(14)
-        .surface()
+        .padding(16)
+        .background {
+            // An Expired session can be read but not resumed: a quieter tile than glass.
+            if expired { Color.clear.quietTile(radius: 20) } else { Color.clear.glassTile(radius: 20) }
+        }
         .onAppear { draft = session.context }
         // Take outside changes (e.g. from the MCP server) unless the user has an unsaved draft.
         .onChange(of: session.context) { old, new in if draft == old { draft = new } }

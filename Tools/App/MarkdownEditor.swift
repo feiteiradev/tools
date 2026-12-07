@@ -18,7 +18,7 @@ struct MarkdownEditor: NSViewRepresentable {
         textView.isRichText = false
         textView.allowsUndo = true
         textView.drawsBackground = false
-        textView.insertionPointColor = NSColor(Theme.accent)
+        textView.insertionPointColor = .toolsAccent
         textView.isAutomaticQuoteSubstitutionEnabled = false
         textView.isAutomaticDashSubstitutionEnabled = false
         textView.textContainerInset = NSSize(width: 0, height: 4)
@@ -60,7 +60,7 @@ struct MarkdownEditor: NSViewRepresentable {
         guard let storage = textView.textStorage else { return }
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = 3
-        let base: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: NSColor(Theme.text), .paragraphStyle: paragraph]
+        let base: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: NSColor.toolsInk, .paragraphStyle: paragraph]
         textView.typingAttributes = base
         storage.beginEditing()
         apply(base, to: storage)
@@ -98,9 +98,10 @@ struct MarkdownEditor: NSViewRepresentable {
                     storage.addAttribute(.font, value: NSFontManager.shared.convert(font, toHaveTrait: trait), range: subrange)
                 }
             case .inlineCode, .codeBlock:
-                storage.addAttributes([.font: codeFont, .backgroundColor: NSColor(Theme.surfaceRaised)], range: range)
+                storage.addAttributes([.font: codeFont, .backgroundColor: NSColor.toolsCode], range: range)
             case .listMarker, .syntax:
-                storage.addAttribute(.foregroundColor, value: NSColor(Theme.secondaryText), range: range)
+                // Dynamic colours: they resolve at draw time, so the text follows light and dark without restyling.
+                storage.addAttribute(.foregroundColor, value: NSColor.toolsInk2, range: range)
             }
         }
     }

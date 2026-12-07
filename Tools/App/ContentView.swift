@@ -21,29 +21,33 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 4) {
-                ForEach(Array(SidebarSection.allCases.enumerated()), id: \.element) { index, item in
-                    SectionTab(section: item, selected: section == item) { section = item }
-                        .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
+            // The bar sits in the hidden title bar row: the name right of the traffic lights, tabs centered, the toggle on the right.
+            ZStack {
+                HStack {
+                    Text("tools").font(.system(size: 15, weight: .bold))
+                    Spacer()
+                    LaunchAtLoginToggle()
                 }
-                Spacer()
-                LaunchAtLoginToggle()
+                HStack(spacing: 2) {
+                    ForEach(Array(SidebarSection.allCases.enumerated()), id: \.element) { index, item in
+                        SectionTab(section: item, shortcut: index + 1, selected: section == item) { section = item }
+                            .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
+                    }
+                }
+                .padding(4)
+                .glassEffect(in: .capsule)
             }
-            // The bar sits in the hidden title bar row, right of and centered on the traffic lights.
-            .padding(.leading, 80)
-            .padding(.trailing, 12)
-            .frame(height: 32)
-            .padding(.vertical, 6)
-            .background(Theme.background)
-            .overlay(alignment: .bottom) { Theme.border.frame(height: 1) }
+            .padding(.leading, 86)
+            .padding(.trailing, 18)
+            .frame(height: 64)
             detail
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .ignoresSafeArea(.container, edges: .top)
-        .background(Theme.background)
+        // Translucent window: the desktop shows through behind the glass.
+        .containerBackground(.thinMaterial, for: .window)
         .foregroundStyle(Theme.text)
-        .tint(Theme.accent)
-        .preferredColorScheme(.dark)
+        .buttonBorderShape(.capsule)
         .alert("tools", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
         } message: {
             Text(store.error ?? "")
@@ -59,24 +63,29 @@ struct ContentView: View {
     }
 }
 
+/// One tab of the Window's capsule switcher, with its ⌘ shortcut shown beside the name.
 struct SectionTab: View {
     let section: SidebarSection
+    let shortcut: Int
     let selected: Bool
     let action: () -> Void
     @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            Label(section.rawValue, systemImage: section.icon)
-                .font(.system(size: 13, weight: selected ? .semibold : .medium))
-                .foregroundStyle(selected ? Theme.text : Theme.secondaryText)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(selected ? Theme.surfaceRaised : hovering ? Theme.surface : .clear, in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(selected ? Theme.border : .clear))
+            HStack(spacing: 8) {
+                Label(section.rawValue, systemImage: section.icon)
+                    .font(.system(size: 13, weight: selected ? .semibold : .regular))
+                Text("⌘\(shortcut)").font(.system(size: 11)).foregroundStyle(Theme.secondaryText)
+            }
+            .padding(.horizontal, 16)
+            .frame(height: 32)
+            .background(selected ? Theme.highlight : hovering ? Theme.lane : .clear, in: Capsule())
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.15), value: selected)
     }
 }
 
@@ -94,9 +103,12 @@ struct LaunchAtLoginToggle: View {
             }
             enabled = SMAppService.mainApp.status == .enabled
         }))
-        .toggleStyle(.switch)
+        .toggleStyle(.switch).tint(Theme.accent)
         .controlSize(.mini)
         .font(.system(size: 11))
         .foregroundStyle(Theme.secondaryText)
+        .padding(.horizontal, 12)
+        .frame(height: 32)
+        .glassEffect(in: .capsule)
     }
 }
