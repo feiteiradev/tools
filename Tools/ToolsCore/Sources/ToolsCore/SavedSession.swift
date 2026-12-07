@@ -73,6 +73,11 @@ extension ToolsDocument {
             .filter { matches(query, $0.context) }
             .sorted { $0.savedAt > $1.savedAt }
     }
+
+    /// The 5 most recently saved Saved Sessions, newest first (for the Quick Panel).
+    public func recentSessions() -> [SavedSession] {
+        Array(listSessions().prefix(5))
+    }
 }
 
 extension SavedSession {
